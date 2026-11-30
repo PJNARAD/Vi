@@ -1,6 +1,6 @@
 # Vi
 
-**Vi — an interactive 3D visualization engine.** Seven live mathematical explorers (waveforms & complex numbers, polynomial roots, planetary reference frames, Taylor/Fourier series, surfaces, vector fields, parametric geometry), a **Human Brain Explorer**, guided experiments and a rendering-diagnostics page. In the math modules, moving a slider updates the computed geometry, equation and measured values together. The brain module uses a licensed anatomical cortical-surface atlas.
+**Vi — an interactive 3D visualization engine.** Seven live mathematical explorers (waveforms & complex numbers, polynomial roots, planetary reference frames, Taylor/Fourier series, surfaces, vector fields, parametric geometry), a **Human Brain Explorer** (149 co-registered cortical, subcortical, brainstem, cerebellar, ventricular and white-matter pathway structures), guided experiments and a rendering-diagnostics page. In the math modules, moving a slider updates the computed geometry, equation and measured values together. The brain module uses licensed open neuroanatomical MRI and probabilistic tractography atlases.
 
 Built with React 19, TypeScript (strict), Vite, three.js r187 (WebGPURenderer with WebGL2 fallback) through @react-three/fiber, zustand, KaTeX and mathjs. There is no backend, no accounts and no analytics.
 
@@ -21,24 +21,20 @@ Node 20+ is recommended (developed on Node 22).
 
 ## Human Brain Explorer
 
-Open **Brain Anatomy** in the navigation or `?m=brain`. This additive module uses
-real folded FreeSurfer fsaverage5 surfaces with **68 independently interactive
-Desikan–Killiany cortical parcels**, 34 per hemisphere. Search, hierarchy,
-selection/multi-selection, homolog comparison, visibility, opacity, isolation,
-six cortical groups, ten camera presets, real surface clipping and referenced
-educational system overlays are included. Stable IDs and a separate content/API
-layer prepare future neurological learning modules without hardcoding disorders
-into the renderer.
+Open **Brain Anatomy** in the navigation or `?m=brain`. This module integrates four co-registered open neuroanatomical atlases in FreeSurfer MNI305 RAS space (**149 independently interactive 3D structures**):
 
-**Scope:** cortical surface anatomy only; no deep nuclei, brainstem, cerebellum,
-ventricles or white-matter tracts. Cutaways are open surface clips, not filled MRI
-sections. Functional regions are not falsely equated with atlas parcels. No
-clinical diagnoses or complete agnosia lessons are shipped.
+- **68 Desikan–Killiany cortical surface parcels** (`fsaverage5`, 34 per hemisphere)
+- **28 subcortical & limbic nuclei** (FreeSurfer `aseg` + 700-µm `CIT168` probabilistic subcortical atlas: thalamus, caudate, putamen, GPe/GPi, subthalamic nucleus, substantia nigra, red nucleus, nucleus accumbens, hippocampus, amygdala, hypothalamus, habenula, mammillary bodies, optic chiasm)
+- **3 brainstem divisions** (midbrain, pons, medulla oblongata) and **13 cerebellar structures** (Diedrichsen `SUIT` lobules, vermis, dentate/interposed/fastigial deep nuclei, and cerebellar white matter)
+- **6 ventricular & choroid structures** (lateral, 3rd, and 4th ventricles + choroid plexus)
+- **31 white-matter pathways** (`aseg` corpus callosum subdivisions + `XTRACT` HCP probabilistic tracts with 3D centerline signal pulses)
+- **Co-registered 2.5 mm T1 MRI & `aseg` cross-section volume** (`fsaverage-volume.bin`), **6 dissection presets**, **13 neural circuits**, **4 guided 3D walkthroughs**, and an educational, non-diagnostic **Syndrome & Agnosia Explorer** (*Visual Agnosia* with *Apperceptive* & *Associative* subtypes, *Prosopagnosia*, *Auditory* & *Tactile Agnosia*, *Aphasia*, *Amnesia*, *Apraxia*, *Hemispatial Neglect*).
 
-- [Implementation, reusable API, tests and remaining limitations](docs/brain-explorer.md)
-- [Asset provenance, full supported parcel list and license terms](public/brain/README.md)
-- `npm run test:brain:browser` runs the real Chromium/WebGL regression suite
-  against a running `npm run dev` server (Linux bundled test browser).
+**Scope & scientific honesty:** Population-average educational model, never for clinical diagnosis. Peripheral cranial nerves (except optic chiasm), cerebral vasculature, meninges, claustrum, cerebral aqueduct lumen, and microscopic cytoarchitectonic Brodmann boundaries are not separately segmented and are documented transparently via in-app resolution notes.
+
+- [Architecture, reusable `brainViewer` API, verification and limitations](docs/brain-explorer.md)
+- [Asset provenance, registration transforms and license notices](public/brain/README.md)
+- `npm run test:brain:browser` runs the real Chromium/WebGL2 regression suite against a running `npm run dev` server.
 
 ## Mathematical explorers
 

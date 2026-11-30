@@ -1,0 +1,10 @@
+XTRACT Standardised White-Matter Tract Atlases (Human Connectome Project Cohort)
+Source: SPMIC-UoN/XTRACT_atlases (HCP_tracts_5)
+Reference:
+- Warrington, S., Bryant, K. L., Khrapitchev, A. A., Sallet, J., Charquero-Ballester, M., Douaud, G.,
+  Jbabdi, S., Mars, R. B., & Sotiropoulos, S. N. (2020). XTRACT - Standardised protocols for automated
+  tractography in the human and macaque brain. NeuroImage, 217, 116923. (PMCID: PMC7260058)
+License: Creative Commons Attribution 4.0 International (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+Data Acknowledgment: Tract probability maps were derived from Human Connectome Project (HCP) WU-Minn
+Consortium diffusion MRI data.
