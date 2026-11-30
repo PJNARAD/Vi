@@ -4,5 +4,62 @@
   "sha256": "98825f7d69e0af928dc8e8ac745d040d6ed3df9ca09a2faa9a2723040a0d5038",
   "meshCount": 68,
   "triangles": 37467,
-  "transform": "RAS mm -> (R,S,-A)/60"
+  "transform": "RAS mm -> (R,S,-A)/60",
+  "subcortexTracts": {
+    "file": "subcortex-tracts.glb",
+    "sha256": "d8e289bd14b910d36adb05729e02e883bce1da16595c99b7f9b78791a822d189",
+    "meshCount": 81,
+    "triangles": 57012,
+    "transform": "MNI152 -> MNI305 (RB_all_2008-03-26.mni152.2mm.lta) where applicable, then RAS mm -> (R,S,-A)/60",
+    "sources": {
+      "freesurferAseg": {
+        "repo": "mne-tools/mne-testing-data",
+        "commit": "20cc221d737a37a6ee3a9c007e91bd69541fefe9",
+        "license": "FreeSurfer Software License Agreement"
+      },
+      "freesurferMni152Lta": {
+        "repo": "freesurfer/freesurfer",
+        "commit": "0221ae04d00fb1a5cc0caa460e4cd2a320bcf59b",
+        "license": "FreeSurfer Software License Agreement"
+      },
+      "cit168Subcortex": {
+        "repo": "jmtyszka/CIT168-SubCorticalAtlas + gdevenyi/CIT168_left_right",
+        "commits": [
+          "25811af4c48969bc97ed51461c0330bc287daa5c",
+          "7612a3a6a8398ad45ca15aa2d5e283d6c6f8ff35"
+        ],
+        "doi": "10.1038/sdata.2018.63",
+        "license": "CC BY 4.0 / MIT"
+      },
+      "diedrichsenSuitCerebellum": {
+        "repo": "DiedrichsenLab/cerebellar_atlases",
+        "commit": "6857dfa732de6dd60c94da2f84d0b15ccf316618",
+        "doi": "10.5281/zenodo.15203355",
+        "license": "CC BY 4.0"
+      },
+      "xtractHcpTracts": {
+        "repo": "SPMIC-UoN/XTRACT_atlases",
+        "commit": "eb6cf1f5be4b4728d912b35ffaa7eec18bd572f8",
+        "doi": "10.1016/j.neuroimage.2020.116923",
+        "license": "CC BY 4.0 (HCP data acknowledged)"
+      }
+    }
+  },
+  "referenceVolume": {
+    "file": "fsaverage-volume.bin",
+    "sha256": "17420cd00b9615eb8aaf172a72dc58bcdae7ebc6805030da673b9c1df2178ce9",
+    "dimensions": [
+      65,
+      79,
+      70
+    ],
+    "voxelSizeMm": 2.5,
+    "originRasMm": [
+      -80.0,
+      -115.0,
+      -82.5
+    ],
+    "source": "mne-tools/mne-testing-data subjects/fsaverage/mri/brain.mgz + aseg.mgz",
+    "commit": "20cc221d737a37a6ee3a9c007e91bd69541fefe9"
+  }
 }

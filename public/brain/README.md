@@ -1,102 +1,59 @@
-# Vi cortical atlas asset — modified educational dataset
+# Vi whole-brain neuroanatomy & tractography assets — modified educational dataset
 
-## Scope (not a complete whole-brain segmentation)
+## Scope and asset inventory
 
-`cortex-dk.glb` contains **68 independently addressable cortical surface meshes**:
-34 Desikan–Killiany (DK) gyral parcels in each hemisphere. There are 37,467
-triangles after excluding unknown/medial-wall and corpuscallosum labels.
-The GLB is approximately 0.81 MB; all assets are served locally, with no runtime
-third-party model, font, or texture requests.
+The `public/brain/` directory ships **three locally served, co-registered binary assets** (totaling ~2.5 MB, zero runtime third-party network calls) representing **149 independently addressable 3D anatomical structures** plus a registered MNI305 volumetric cross-section reference:
 
-This is an average cortical surface, not an individual subject or a clinical
-reference. Real cortical folds are preserved at fsaverage5 resolution.
+1. **`cortex-dk.glb`** (`0.81 MB`, `37,467` triangles):
+   - **68 Desikan–Killiany (DK) cortical surface parcels** (`34` per cerebral hemisphere) transferred with exact vertex correspondence onto FreeSurfer `fsaverage5` pial surfaces.
+2. **`subcortex-tracts.glb`** (`1.05 MB`, `57,012` triangles):
+   - **28 Subcortical & Limbic Nuclei**: Left/right thalamus, caudate, putamen, hippocampus, amygdala, nucleus accumbens, and midline optic chiasm from FreeSurfer `fsaverage` `aseg.mgz`, integrated with external globus pallidus (GPe), internal globus pallidus (GPi), subthalamic nucleus (STN), substantia nigra (SNc/SNr), red nucleus, hypothalamus, habenula, and mammillary bodies from the 700-µm **CIT168** human subcortical probabilistic atlas.
+   - **3 Brainstem Divisions**: Midbrain (`S ≥ −18.5 mm`), pons (`−48.5 ≤ S < −18.5 mm`), and medulla oblongata (`S < −48.5 mm`) delineated from FreeSurfer `fsaverage` `aseg.mgz` (`Brain-Stem`, label 16).
+   - **13 Cerebellar Structures**: Left/right anterior lobe (lobules I–V), superior posterior lobe (VI, Crus I), inferior posterior lobe (Crus II–IX), flocculonodular lobe (X), midline cerebellar vermis, deep cerebellar nuclei (dentate, interposed, fastigial), and cerebellar white-matter core (*arbor vitae*) from **Diedrichsen SUIT** (`atl-Anatom_space-MNISym_dseg`) + FreeSurfer `aseg.mgz`.
+   - **6 Ventricular & Choroid Structures**: Left/right lateral ventricles (with inferior temporal horns), third ventricle, fourth ventricle, and left/right choroid plexus from FreeSurfer `fsaverage` `aseg.mgz`.
+   - **31 White-Matter Pathways**: Corpus callosum subdivisions (genu, rostral body, midbody, isthmus, splenium) from `aseg.mgz` plus 26 probabilistic diffusion-MRI tracts (forceps minor, forceps major, anterior commissure, middle cerebellar peduncle, and bilateral arcuate fasciculus, SLF II, IFOF, ILF, uncinate fasciculus, cingulum, corticospinal tract, optic radiation, acoustic radiation, anterior thalamic radiation, and fornix) from **XTRACT** (HCP probabilistic tractography), each paired with a 24-point 3D tract centerline in `src/data/brain/deepManifest.json`.
+3. **`fsaverage-volume.bin`** (`0.70 MB`, `65 × 79 × 70` voxels at `2.5 mm` isotropic step):
+   - Registered FreeSurfer `fsaverage` skull-stripped T1 MRI intensity (`brain.mgz`) interleaved with 17-class `aseg` volumetric tissue labels (`FSV1` header) for real-time sagittal, coronal, and axial 2D cross-section inspection in 3D world space.
 
-## Source and provenance
+All geometry and volumes represent **population-average adult MRI/tractography templates**, never an individual patient scan or diagnostic reference.
 
-- FreeSurfer `fsaverage5` pial and spherical surfaces, distributed in Nilearn:
-  https://github.com/nilearn/nilearn/tree/e2abc9993bd5d74ce61a0d62493ff6f51868358f/nilearn/datasets/data/fsaverage5
-- FreeSurfer `fsaverage` DK annotations and reference spheres, distributed via MNE testing data:
-  https://github.com/mne-tools/mne-testing-data/tree/20cc221d737a37a6ee3a9c007e91bd69541fefe9/subjects/fsaverage
-- FreeSurfer license source revision:
-  https://github.com/freesurfer/freesurfer/blob/0221ae04d00fb1a5cc0caa460e4cd2a320bcf59b/LICENSE.txt
-- Dataset fingerprint, source revisions and triangle count: [provenance.json](./provenance.json).
-- Scientific atlas: Desikan et al. (2006), https://doi.org/10.1016/j.neuroimage.2006.01.021
-- Surface averaging: Fischl et al. (1999), https://doi.org/10.1006/nimg.1998.0396
+---
 
-## Modification and reproducibility
+## Coordinate registration and reproducibility
 
-**This GLB is a modified derivative, not an original FreeSurfer distribution.**
-Use `scripts/build-brain-asset.py` in the repository to reproduce it. The script
-fetches pinned public GitHub files with `gh`; original files are cached in the
-ignored `.cache/brain` directory. Python dependencies: numpy (via nibabel),
-nibabel and scipy. No Python packages are needed by the web application.
+All 149 meshes and the reference volume share one unified right-handed coordinate frame:
 
-For each fsaverage5 spherical vertex, the nearest full-resolution fsaverage
-spherical vertex supplies its DK label. The checked maximum correspondence
-distance is **0.0 on both hemispheres**. This verifies vertex correspondence;
-it is not a claim of individual-subject anatomical accuracy.
+- `fsaverage` has an identity `talairach.xfm`, so FreeSurfer surface RAS equals **MNI305 RAS** (in millimeters).
+- MNI152-space atlases (`CIT168`, `Diedrichsen_2009`, `XTRACT`) are transformed into `fsaverage` MNI305 RAS using FreeSurfer's official affine matrix `RB_all_2008-03-26.mni152.2mm.lta`.
+- World-space conversion in Three.js is `(x, y, z) = (R, S, -A) / 60`, preserving true left/right biological asymmetry without mirroring or arbitrary recentering.
 
-Each surface triangle is assigned to the majority of its three vertex labels;
-three-way ties use the first vertex label. Unknown and corpuscallosum labels are
-excluded. Vertices at boundaries are duplicated between parcel meshes; normals
-are calculated on the original full hemisphere for consistent lighting. No
-sphere, ellipsoid, guessed brain lobe or procedural decorative fold is used.
-Parcel boundaries are approximate at this mesh resolution. Shared-vertex
-adjacency is recorded as nearby surface parcels, **not** fiber connectivity.
+### Rebuilding assets from pinned upstream revisions
 
-Coordinates are FreeSurfer **surface RAS** in millimeters (not scanner coordinates,
-MNI coordinates or patient locations). The right-handed Three.js conversion is
-`(x, y, z) = (R, S, -A) / 60`. No hemisphere mirroring or independent recentering
-is performed. Slice readouts convert back to source-space mm.
+- `scripts/build-brain-asset.py` builds `public/brain/cortex-dk.glb` and `src/data/brain/manifest.json`.
+- `scripts/build-deep-brain-assets.py` builds `public/brain/subcortex-tracts.glb`, `public/brain/fsaverage-volume.bin`, `src/data/brain/deepManifest.json`, license files, and `public/brain/provenance.json`.
 
-## Actual parcel coverage (both left and right)
+Exact source URLs, Git commit SHAs, triangle counts, and SHA-256 digests are recorded in [provenance.json](./provenance.json).
 
-| Browser group | DK parcels |
-|---|---|
-| Frontal | Caudal middle frontal, rostral middle frontal, superior frontal, frontal pole, lateral orbitofrontal, medial orbitofrontal, pars opercularis, pars orbitalis, pars triangularis, precentral, paracentral |
-| Parietal | Inferior parietal, superior parietal, postcentral, precuneus, supramarginal |
-| Temporal | Banks of superior temporal sulcus, entorhinal, fusiform, inferior temporal, middle temporal, superior temporal, transverse temporal, temporal pole, parahippocampal |
-| Occipital | Cuneus, lateral occipital, lingual, pericalcarine |
-| Cingulate | Caudal anterior cingulate, rostral anterior cingulate, posterior cingulate, isthmus cingulate |
-| Insula | Insular cortex |
+---
 
-These are browser groupings of gyral parcels, not separately rendered duplicate
-lobe meshes. Paracentral cortex spans sensorimotor functional boundaries.
-Cingulate and medial temporal parcels represent some limbic-associated cortex;
-they do not constitute a complete separately segmented limbic lobe.
+## Explicitly unsupported / outside atlas resolution
 
-## Explicitly unsupported
+Rather than fabricating schematic proxies, the explorer explicitly documents and surfaces resolution notes when users search for structures outside these volumetric/tractography segmentations:
 
-- Thalamus, hypothalamus, hippocampus, amygdala, caudate, putamen, pallidum,
-  corpus callosum, internal capsule and other deep nuclei/white matter.
-- Cerebellum, brainstem, ventricular system, optic pathways, white-matter tracts.
-- Individually segmented sulci or Brodmann/retinotopic/functional masks.
-- Separate exact motor, premotor, SMA, Broca, Wernicke, auditory or visual areas.
-  Nearby gyral parcels are named as such; they are not interchangeable with these
-  functional regions. The fusiform parcel is **not** the fusiform face area.
-- Filled cross-sections, internal tissue volumes or MRI intensities. Slicing
-  clips actual triangles but produces an **open surface cutaway**, not a tissue
-  section. Fading the cortex cannot reveal absent deep structures.
-- Subject-specific connectivity, lesion predictions or clinical localization.
-  Network overlays are referenced educational groupings/functional associations,
-  not tractography, causal diagrams or complete networks.
+- **Peripheral cranial nerves (CN I, III–XII)** and sub-millimeter brainstem nuclei (locus coeruleus, raphe, cranial nerve motor/sensory nuclei; optic chiasm *is* segmented).
+- **Cerebral vasculature** (Circle of Willis, ACA/MCA/PCA, dural venous sinuses) and **meninges** (dura, arachnoid, pia).
+- **Cerebral aqueduct of Sylvius** (1–1.5 mm lumen subject to partial-volume averaging between the segmented 3rd and 4th ventricles).
+- **Claustrum** (<1.5 mm sheet between insula and putamen) and **internal thalamic subnuclear laminae** (LGN, MGN, VPL, pulvinar, mediodorsal — represented inside the whole thalamus and linked to their real optic, acoustic, and thalamic radiation tracts).
+- **Microscopic cytoarchitectonic Brodmann boundaries and individual task-fMRI patches** (e.g., FFA, OFA, VWFA): cortical parcels represent macroanatomical gyri that overlap—rather than equal—these functional micro-territories.
+
+---
 
 ## Licenses and attribution
 
-All or portions of this licensed product (such portions are the "Software") have
-been obtained under license from The General Hospital Corporation "MGH" and are
-subject to the following terms and conditions:
+- **FreeSurfer (`fsaverage` / `fsaverage5` / `aseg.mgz` / `brain.mgz`)**: [FREESURFER-LICENSE.txt](./FREESURFER-LICENSE.txt) — FreeSurfer Software License Agreement v1.0 (The General Hospital Corporation “MGH”). Portions of this product have been obtained under license from MGH; retain the complete agreement when redistributing.
+- **Nilearn distribution**: [NILEARN-LICENSE.txt](./NILEARN-LICENSE.txt) — BSD-3-Clause.
+- **CIT168 Subcortical Brain Nuclei Atlas** (Pauli, Nili & Tyszka, *Scientific Data* 2018, `10.1038/sdata.2018.63`): [CIT168-LICENSE.txt](./CIT168-LICENSE.txt) — CC BY 4.0 (repository utilities MIT).
+- **Diedrichsen SUIT Probabilistic Cerebellar Atlas** (Diedrichsen et al., *NeuroImage* 2009 / 2026): [DIEDRICHSEN-SUIT-LICENSE.txt](./DIEDRICHSEN-SUIT-LICENSE.txt) — CC BY 4.0.
+- **XTRACT Probabilistic White-Matter Tract Atlases** (Warrington et al., *NeuroImage* 2020, `10.1016/j.neuroimage.2020.116923`): [XTRACT-HCP-LICENSE.txt](./XTRACT-HCP-LICENSE.txt) — CC BY 4.0.
 
-The complete [FreeSurfer Software License Agreement, version 1.0 (February 2011)](./FREESURFER-LICENSE.txt)
-is included with this asset and applies to the FreeSurfer-derived surfaces and
-annotations and their modified derivative. In particular, Part B permits use,
-modification, display and redistribution subject to its notice, attribution,
-modified-version identification and other conditions. It is **not** CC0 and
-must not be relabeled as such. Retain the complete agreement and this notice
-when redistributing the asset.
-
-Nilearn's redistribution notice is included in [NILEARN-LICENSE.txt](./NILEARN-LICENSE.txt)
-(BSD 3-clause, copyright the Nilearn developers). Preserve that notice as well.
-No endorsement by MGH, FreeSurfer, Nilearn, MNE or the cited authors is implied.
-The model and accompanying summaries are for education only, not diagnosis,
-surgical planning or other clinical use.
+No endorsement by MGH, FreeSurfer, Nilearn, MNE, Caltech, Western University, University of Nottingham, Oxford, or the Human Connectome Project is implied. Strictly for educational use; never for clinical diagnosis or surgical planning.

@@ -10,7 +10,7 @@ const require = createRequire(import.meta.url);
 const libRoot = resolve('.cache/chromium');
 if (!existsSync(`${libRoot}/lib/libnspr4.so`)) {
   mkdirSync(libRoot, { recursive: true });
-  const pkg = dirname(require.resolve('@sparticuz/chromium/package.json'));
+  const pkg = resolve('node_modules/@sparticuz/chromium');
   const archive = `${libRoot}/al2023.tar`;
   writeFileSync(archive, brotliDecompressSync(readFileSync(`${pkg}/bin/al2023.tar.br`)));
   execFileSync('tar', ['xf', archive, '-C', libRoot]);
@@ -18,6 +18,9 @@ if (!existsSync(`${libRoot}/lib/libnspr4.so`)) {
 export default defineConfig({
   testDir: './tests/browser', testMatch: 'brain.spec.mjs', workers: 1,
   timeout: 180_000, expect: { timeout: 15_000 },
+  webServer: process.env.BRAIN_TEST_URL
+    ? undefined
+    : { command: 'npm run dev -- --port 5173', url: 'http://127.0.0.1:5173', reuseExistingServer: true, timeout: 60_000 },
   use: {
     baseURL: process.env.BRAIN_TEST_URL || 'http://127.0.0.1:5173',
     viewport: { width: 1440, height: 1000 },

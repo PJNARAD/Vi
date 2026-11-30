@@ -34,4 +34,8 @@ export const GUIDED: GuidedEntry[] = [
   { id: 'vec-helix', module: 'vectors', title: 'Helices in 3D', question: 'What path do particles take in rotation plus drift?', level: 'intro' },
   { id: 'para-mobius', module: 'parametric', title: 'One side only', question: 'What happens to the normal after one trip around a Möbius strip?', level: 'core' },
   { id: 'para-speed', module: 'parametric', title: 'Same curve, different speed', question: 'Is uniform time the same as uniform distance along a curve?', level: 'intro' },
+  { id: 'tour-visual-agnosia', module: 'brain', title: 'Seeing without recognizing: visual stream & agnosia', question: 'How can primary visual acuity remain intact while visual object or face recognition fails?', level: 'intro' },
+  { id: 'tour-memory-papez', module: 'brain', title: 'Inside the glass cortex: hippocampus & Papez circuit', question: 'Which deep arch links the hippocampus, mammillary bodies, thalamus and cingulate cortex?', level: 'core' },
+  { id: 'tour-motor-control', module: 'brain', title: 'Voluntary movement: cortex, basal ganglia & cerebellum', question: 'How do corticospinal projection tracts, striatal-pallidal loops and cerebellar nuclei divide motor labor?', level: 'core' },
+  { id: 'tour-ventricles-slices', module: 'brain', title: 'Ventricular cast & registered MRI cross-sections', question: 'How do 3D ventricular cavities align with coronal T1 MRI and volumetric segmentation slices?', level: 'deeper' },
 ];

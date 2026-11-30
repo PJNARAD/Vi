@@ -37,14 +37,23 @@ export function BrainCamera() {
   }, [request, camera, size.width, size.height]);
   useFrame((_, delta) => {
     if (!motion.current || !controls.current) return;
-    const t = prefersReducedMotion() ? 1 : 1 - Math.exp(-delta * 7);
+    if (prefersReducedMotion()) {
+      camera.position.copy(motion.current.position);
+      controls.current.target.copy(motion.current.target);
+      controls.current.enableDamping = false;
+      controls.current.update();
+      motion.current = null;
+      return;
+    }
+    controls.current.enableDamping = true;
+    const t = 1 - Math.exp(-delta * 7);
     camera.position.lerp(motion.current.position, t);
     controls.current.target.lerp(motion.current.target, t);
     controls.current.update();
     if (camera.position.distanceTo(motion.current.position) < 0.004) motion.current = null;
   });
   return <>
-    <OrbitControls ref={controls} makeDefault enableDamping dampingFactor={0.1} minDistance={0.5} maxDistance={35}
+    <OrbitControls ref={controls} makeDefault enableDamping={!prefersReducedMotion()} dampingFactor={0.1} minDistance={0.4} maxDistance={35}
       onStart={() => { motion.current = null; }} />
     <GizmoHelper alignment="bottom-right" margin={[58, 58]} onUpdate={() => { motion.current = null; }}>
       <BrainOrientation />
