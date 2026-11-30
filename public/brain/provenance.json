@@ -1,0 +1,8 @@
+{
+  "nilearnCommit": "e2abc9993bd5d74ce61a0d62493ff6f51868358f",
+  "mneTestingDataCommit": "20cc221d737a37a6ee3a9c007e91bd69541fefe9",
+  "sha256": "98825f7d69e0af928dc8e8ac745d040d6ed3df9ca09a2faa9a2723040a0d5038",
+  "meshCount": 68,
+  "triangles": 37467,
+  "transform": "RAS mm -> (R,S,-A)/60"
+}

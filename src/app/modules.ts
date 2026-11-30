@@ -1,5 +1,5 @@
 import { lazy, type ComponentType, type LazyExoticComponent } from 'react';
-import { Activity, BookOpen, Compass, Mountain, Orbit, Settings, Shapes, Sigma, Waves, Wind } from 'lucide-react';
+import { Activity, BookOpen, Brain, Compass, Mountain, Orbit, Settings, Shapes, Sigma, Waves, Wind } from 'lucide-react';
 import type { ModuleId } from './routes';
 import type { ParamStore, Schema } from '../store/params';
 import { waveParams } from '../scenes/waveform/params';
@@ -115,6 +115,16 @@ export const MODULES: Record<ModuleId, ModuleEntry> = {
     component: lazy(() => import('../scenes/parametric/ParametricModule')),
     params: asStore(paraParams),
   },
+  brain: {
+    id: 'brain',
+    title: 'Human Brain Explorer',
+    nav: 'Brain Anatomy',
+    short: 'Interactive cortical atlas',
+    description: 'Explore 68 real cortical parcels with anatomy, surface cutaways and distributed-system learning overlays. Cortical surface atlas; no deep structures.',
+    icon: Brain,
+    group: 'more',
+    component: lazy(() => import('../scenes/brain/BrainExplorer')),
+  },
   learn: {
     id: 'learn',
     title: 'Guided Experiments',
@@ -137,4 +147,4 @@ export const MODULES: Record<ModuleId, ModuleEntry> = {
   },
 };
 
-export const NAV_ORDER: ModuleId[] = ['overview', 'waveform', 'polynomial', 'planetary', 'series', 'surfaces', 'vectors', 'parametric', 'learn', 'settings'];
+export const NAV_ORDER: ModuleId[] = ['overview', 'waveform', 'polynomial', 'planetary', 'series', 'surfaces', 'vectors', 'parametric', 'brain', 'learn', 'settings'];
