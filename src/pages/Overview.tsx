@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { ArrowRight, BookOpen, Cpu, MousePointer2, Share2 } from 'lucide-react';
+import { ArrowRight, BookOpen, Brain, Cpu, MousePointer2, Share2 } from 'lucide-react';
 import { MODULES, NAV_ORDER } from '../app/modules';
 import { type ModuleId, useRoute } from '../app/routes';
 import { useRuntimeStore } from '../store/useRuntimeStore';
@@ -104,6 +104,9 @@ function Art({ id }: { id: ModuleId }) {
       );
       break;
     }
+    case 'brain':
+      body = <Brain x={100} y={13} width={60} height={60} color={C.cyan} strokeWidth={1} />;
+      break;
     case 'parametric':
       body = <path d={path(sample(400, (s) => { const t = s * 2 * Math.PI; return [W / 2 + 90 * Math.sin(3 * t + Math.PI / 2), H / 2 - 32 * Math.sin(2 * t)]; }))} stroke={C.magenta} fill="none" strokeWidth={1.8} />;
       break;
@@ -184,7 +187,7 @@ export default function Overview() {
             <div className="eyebrow">Interactive 3D mathematics</div>
             <h1>See the structure behind the formulas.</h1>
             <p className="lead">
-              Vi is a set of seven live explorers. Every curve, root and surface is computed from the equation on screen — move a slider and the geometry, the equation and the measured values update together.
+              Vi brings together seven live mathematical explorers and an anatomical brain atlas. In the math explorers, every curve, root and surface is computed from the equation on screen — move a slider and the geometry, equation and measured values update together. The brain explorer uses a referenced cortical-surface dataset.
             </p>
             <div style={{ margin: '14px 0', fontSize: 15 }}>
               <Tex tex="e^{i\theta} = \cos\theta + i\sin\theta" />

@@ -1,6 +1,6 @@
 # Vi
 
-**Vi — an interactive 3D mathematics visualization engine.** Seven live explorers (waveforms & complex numbers, polynomial roots, planetary reference frames, Taylor/Fourier series, surfaces, vector fields, parametric geometry), plus guided experiments and a rendering-diagnostics page. Everything on screen comes from the equation shown: moving a slider updates the geometry, the equation and the measured values together.
+**Vi — an interactive 3D visualization engine.** Seven live mathematical explorers (waveforms & complex numbers, polynomial roots, planetary reference frames, Taylor/Fourier series, surfaces, vector fields, parametric geometry), a **Human Brain Explorer**, guided experiments and a rendering-diagnostics page. In the math modules, moving a slider updates the computed geometry, equation and measured values together. The brain module uses a licensed anatomical cortical-surface atlas.
 
 Built with React 19, TypeScript (strict), Vite, three.js r187 (WebGPURenderer with WebGL2 fallback) through @react-three/fiber, zustand, KaTeX and mathjs. There is no backend, no accounts and no analytics.
 
@@ -19,7 +19,28 @@ npm run preview      # serve dist/ on :4173
 
 Node 20+ is recommended (developed on Node 22).
 
-## Explorers
+## Human Brain Explorer
+
+Open **Brain Anatomy** in the navigation or `?m=brain`. This additive module uses
+real folded FreeSurfer fsaverage5 surfaces with **68 independently interactive
+Desikan–Killiany cortical parcels**, 34 per hemisphere. Search, hierarchy,
+selection/multi-selection, homolog comparison, visibility, opacity, isolation,
+six cortical groups, ten camera presets, real surface clipping and referenced
+educational system overlays are included. Stable IDs and a separate content/API
+layer prepare future neurological learning modules without hardcoding disorders
+into the renderer.
+
+**Scope:** cortical surface anatomy only; no deep nuclei, brainstem, cerebellum,
+ventricles or white-matter tracts. Cutaways are open surface clips, not filled MRI
+sections. Functional regions are not falsely equated with atlas parcels. No
+clinical diagnoses or complete agnosia lessons are shipped.
+
+- [Implementation, reusable API, tests and remaining limitations](docs/brain-explorer.md)
+- [Asset provenance, full supported parcel list and license terms](public/brain/README.md)
+- `npm run test:brain:browser` runs the real Chromium/WebGL regression suite
+  against a running `npm run dev` server (Linux bundled test browser).
+
+## Mathematical explorers
 
 | Module | What you can do | Key maths |
 |---|---|---|

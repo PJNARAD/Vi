@@ -1,0 +1,1788 @@
+[
+  {
+    "id": "ctx-lh-bankssts",
+    "atlasLabel": "bankssts",
+    "side": "left",
+    "meshId": "ctx-lh-bankssts",
+    "triangles": 268,
+    "bounds": [
+      [
+        -1.1319217681884766,
+        -0.08534064143896103,
+        0.5206469893455505
+      ],
+      [
+        -0.7355796098709106,
+        0.23995763063430786,
+        0.9947391152381897
+      ]
+    ],
+    "neighborIds": [
+      "ctx-lh-inferiorparietal",
+      "ctx-lh-middletemporal",
+      "ctx-lh-superiortemporal",
+      "ctx-lh-supramarginal"
+    ]
+  },
+  {
+    "id": "ctx-lh-caudalanteriorcingulate",
+    "atlasLabel": "caudalanteriorcingulate",
+    "side": "left",
+    "meshId": "ctx-lh-caudalanteriorcingulate",
+    "triangles": 178,
+    "bounds": [
+      [
+        -0.19254611432552338,
+        0.17326253652572632,
+        -0.6371985077857971
+      ],
+      [
+        -0.02415560558438301,
+        0.666713535785675,
+        -0.06517954170703888
+      ]
+    ],
+    "neighborIds": [
+      "ctx-lh-posteriorcingulate",
+      "ctx-lh-rostralanteriorcingulate",
+      "ctx-lh-superiorfrontal"
+    ]
+  },
+  {
+    "id": "ctx-lh-caudalmiddlefrontal",
+    "atlasLabel": "caudalmiddlefrontal",
+    "side": "left",
+    "meshId": "ctx-lh-caudalmiddlefrontal",
+    "triangles": 458,
+    "bounds": [
+      [
+        -0.8076003789901733,
+        0.41391536593437195,
+        -0.5139445662498474
+      ],
+      [
+        -0.36747297644615173,
+        0.9889808297157288,
+        0.13409140706062317
+      ]
+    ],
+    "neighborIds": [
+      "ctx-lh-parsopercularis",
+      "ctx-lh-precentral",
+      "ctx-lh-rostralmiddlefrontal",
+      "ctx-lh-superiorfrontal"
+    ]
+  },
+  {
+    "id": "ctx-lh-cuneus",
+    "atlasLabel": "cuneus",
+    "side": "left",
+    "meshId": "ctx-lh-cuneus",
+    "triangles": 201,
+    "bounds": [
+      [
+        -0.3267555832862854,
+        0.06878956407308578,
+        1.05878484249115
+      ],
+      [
+        -0.007508991751819849,
+        0.610381007194519,
+        1.688073992729187
+      ]
+    ],
+    "neighborIds": [
+      "ctx-lh-lateraloccipital",
+      "ctx-lh-pericalcarine",
+      "ctx-lh-precuneus",
+      "ctx-lh-superiorparietal"
+    ]
+  },
+  {
+    "id": "ctx-lh-entorhinal",
+    "atlasLabel": "entorhinal",
+    "side": "left",
+    "meshId": "ctx-lh-entorhinal",
+    "triangles": 134,
+    "bounds": [
+      [
+        -0.5496610403060913,
+        -0.769184947013855,
+        -0.09694993495941162
+      ],
+      [
+        -0.2749718427658081,
+        -0.3584694564342499,
+        0.352645605802536
+      ]
+    ],
+    "neighborIds": [
+      "ctx-lh-fusiform",
+      "ctx-lh-parahippocampal",
+      "ctx-lh-temporalpole",
+      "ctx-lh-insula"
+    ]
+  },
+  {
+    "id": "ctx-lh-fusiform",
+    "atlasLabel": "fusiform",
+    "side": "left",
+    "meshId": "ctx-lh-fusiform",
+    "triangles": 591,
+    "bounds": [
+      [
+        -0.7759166955947876,
+        -0.8054072260856628,
+        -0.10414345562458038
+      ],
+      [
+        -0.34147053956985474,
+        -0.10141325742006302,
+        1.3697094917297363
+      ]
+    ],
+    "neighborIds": [
+      "ctx-lh-entorhinal",
+      "ctx-lh-inferiortemporal",
+      "ctx-lh-lateraloccipital",
+      "ctx-lh-lingual",
+      "ctx-lh-parahippocampal",
+      "ctx-lh-temporalpole"
+    ]
+  },
+  {
+    "id": "ctx-lh-inferiorparietal",
+    "atlasLabel": "inferiorparietal",
+    "side": "left",
+    "meshId": "ctx-lh-inferiorparietal",
+    "triangles": 974,
+    "bounds": [
+      [
+        -0.9031400680541992,
+        0.07754209637641907,
+        0.8037191033363342
+      ],
+      [
+        -0.4238213002681732,
+        0.8315054178237915,
+        1.5309759378433228
+      ]
+    ],
+    "neighborIds": [
+      "ctx-lh-bankssts",
+      "ctx-lh-lateraloccipital",
+      "ctx-lh-middletemporal",
+      "ctx-lh-superiorparietal",
+      "ctx-lh-supramarginal"
+    ]
+  },
+  {
+    "id": "ctx-lh-inferiortemporal",
+    "atlasLabel": "inferiortemporal",
+    "side": "left",
+    "meshId": "ctx-lh-inferiortemporal",
+    "triangles": 547,
+    "bounds": [
+      [
+        -1.026031732559204,
+        -0.8054072260856628,
+        -0.16916626691818237
+      ],
+      [
+        -0.5366248488426208,
+        -0.008401181548833847,
+        1.127813458442688
+      ]
+    ],
+    "neighborIds": [
+      "ctx-lh-fusiform",
+      "ctx-lh-lateraloccipital",
+      "ctx-lh-middletemporal",
+      "ctx-lh-temporalpole"
+    ]
+  },
+  {
+    "id": "ctx-lh-isthmuscingulate",
+    "atlasLabel": "isthmuscingulate",
+    "side": "left",
+    "meshId": "ctx-lh-isthmuscingulate",
+    "triangles": 317,
+    "bounds": [
+      [
+        -0.34488430619239807,
+        -0.12801982462406158,
+        0.43264904618263245
+      ],
+      [
+        -0.013437552377581596,
+        0.6401302218437195,
+        0.9858027100563049
+      ]
+    ],
+    "neighborIds": [
+      "ctx-lh-lingual",
+      "ctx-lh-parahippocampal",
+      "ctx-lh-posteriorcingulate",
+      "ctx-lh-precuneus"
+    ]
+  },
+  {
+    "id": "ctx-lh-lateraloccipital",
+    "atlasLabel": "lateraloccipital",
+    "side": "left",
+    "meshId": "ctx-lh-lateraloccipital",
+    "triangles": 807,
+    "bounds": [
+      [
+        -0.8600479364395142,
+        -0.3299756348133087,
+        1.0454875230789185
+      ],
+      [
+        -0.06273028254508972,
+        0.41182348132133484,
+        1.744867205619812
+      ]
+    ],
+    "neighborIds": [
+      "ctx-lh-cuneus",
+      "ctx-lh-fusiform",
+      "ctx-lh-inferiorparietal",
+      "ctx-lh-inferiortemporal",
+      "ctx-lh-lingual",
+      "ctx-lh-middletemporal",
+      "ctx-lh-pericalcarine",
+      "ctx-lh-superiorparietal"
+    ]
+  },
+  {
+    "id": "ctx-lh-lateralorbitofrontal",
+    "atlasLabel": "lateralorbitofrontal",
+    "side": "left",
+    "meshId": "ctx-lh-lateralorbitofrontal",
+    "triangles": 532,
+    "bounds": [
+      [
+        -0.7679988741874695,
+        -0.4671875834465027,
+        -1.0435197353363037
+      ],
+      [
+        -0.05320839583873749,
+        0.08210571110248566,
+        -0.04969020560383797
+      ]
+    ],
+    "neighborIds": [
+      "ctx-lh-medialorbitofrontal",
+      "ctx-lh-parsorbitalis",
+      "ctx-lh-parstriangularis",
+      "ctx-lh-rostralmiddlefrontal",
+      "ctx-lh-frontalpole",
+      "ctx-lh-insula"
+    ]
+  },
+  {
+    "id": "ctx-lh-lingual",
+    "atlasLabel": "lingual",
+    "side": "left",
+    "meshId": "ctx-lh-lingual",
+    "triangles": 527,
+    "bounds": [
+      [
+        -0.5493888258934021,
+        -0.24625994265079498,
+        0.6409190893173218
+      ],
+      [
+        -0.018438488245010376,
+        0.1181938424706459,
+        1.6444352865219116
+      ]
+    ],
+    "neighborIds": [
+      "ctx-lh-fusiform",
+      "ctx-lh-isthmuscingulate",
+      "ctx-lh-lateraloccipital",
+      "ctx-lh-parahippocampal",
+      "ctx-lh-pericalcarine",
+      "ctx-lh-precuneus"
+    ]
+  },
+  {
+    "id": "ctx-lh-medialorbitofrontal",
+    "atlasLabel": "medialorbitofrontal",
+    "side": "left",
+    "meshId": "ctx-lh-medialorbitofrontal",
+    "triangles": 330,
+    "bounds": [
+      [
+        -0.21285313367843628,
+        -0.5108011960983276,
+        -1.070919156074524
+      ],
+      [
+        -0.014404227957129478,
+        0.025985706597566605,
+        -0.04783383384346962
+      ]
+    ],
+    "neighborIds": [
+      "ctx-lh-lateralorbitofrontal",
+      "ctx-lh-rostralanteriorcingulate",
+      "ctx-lh-superiorfrontal",
+      "ctx-lh-frontalpole"
+    ]
+  },
+  {
+    "id": "ctx-lh-middletemporal",
+    "atlasLabel": "middletemporal",
+    "side": "left",
+    "meshId": "ctx-lh-middletemporal",
+    "triangles": 562,
+    "bounds": [
+      [
+        -1.1464800834655762,
+        -0.6781607866287231,
+        -0.27357107400894165
+      ],
+      [
+        -0.629254937171936,
+        0.22557589411735535,
+        1.1080055236816406
+      ]
+    ],
+    "neighborIds": [
+      "ctx-lh-bankssts",
+      "ctx-lh-inferiorparietal",
+      "ctx-lh-inferiortemporal",
+      "ctx-lh-lateraloccipital",
+      "ctx-lh-superiortemporal",
+      "ctx-lh-temporalpole"
+    ]
+  },
+  {
+    "id": "ctx-lh-parahippocampal",
+    "atlasLabel": "parahippocampal",
+    "side": "left",
+    "meshId": "ctx-lh-parahippocampal",
+    "triangles": 233,
+    "bounds": [
+      [
+        -0.6135227084159851,
+        -0.5636510848999023,
+        0.26762163639068604
+      ],
+      [
+        -0.1832561194896698,
+        -0.022927820682525635,
+        0.7973485589027405
+      ]
+    ],
+    "neighborIds": [
+      "ctx-lh-entorhinal",
+      "ctx-lh-fusiform",
+      "ctx-lh-isthmuscingulate",
+      "ctx-lh-lingual"
+    ]
+  },
+  {
+    "id": "ctx-lh-paracentral",
+    "atlasLabel": "paracentral",
+    "side": "left",
+    "meshId": "ctx-lh-paracentral",
+    "triangles": 423,
+    "bounds": [
+      [
+        -0.28571733832359314,
+        0.6476497054100037,
+        0.17572736740112305
+      ],
+      [
+        -0.01281723752617836,
+        1.2830535173416138,
+        0.753721296787262
+      ]
+    ],
+    "neighborIds": [
+      "ctx-lh-postcentral",
+      "ctx-lh-posteriorcingulate",
+      "ctx-lh-precentral",
+      "ctx-lh-precuneus",
+      "ctx-lh-superiorfrontal",
+      "ctx-lh-superiorparietal"
+    ]
+  },
+  {
+    "id": "ctx-lh-parsopercularis",
+    "atlasLabel": "parsopercularis",
+    "side": "left",
+    "meshId": "ctx-lh-parsopercularis",
+    "triangles": 379,
+    "bounds": [
+      [
+        -0.9550579190254211,
+        -0.051538433879613876,
+        -0.48436492681503296
+      ],
+      [
+        -0.5292380452156067,
+        0.43163421750068665,
+        -0.028771311044692993
+      ]
+    ],
+    "neighborIds": [
+      "ctx-lh-caudalmiddlefrontal",
+      "ctx-lh-parstriangularis",
+      "ctx-lh-precentral",
+      "ctx-lh-rostralmiddlefrontal",
+      "ctx-lh-insula"
+    ]
+  },
+  {
+    "id": "ctx-lh-parsorbitalis",
+    "atlasLabel": "parsorbitalis",
+    "side": "left",
+    "meshId": "ctx-lh-parsorbitalis",
+    "triangles": 111,
+    "bounds": [
+      [
+        -0.850030779838562,
+        -0.303392231464386,
+        -0.902947187423706
+      ],
+      [
+        -0.5108610987663269,
+        -0.05839810147881508,
+        -0.3842673897743225
+      ]
+    ],
+    "neighborIds": [
+      "ctx-lh-lateralorbitofrontal",
+      "ctx-lh-parstriangularis",
+      "ctx-lh-rostralmiddlefrontal"
+    ]
+  },
+  {
+    "id": "ctx-lh-parstriangularis",
+    "atlasLabel": "parstriangularis",
+    "side": "left",
+    "meshId": "ctx-lh-parstriangularis",
+    "triangles": 267,
+    "bounds": [
+      [
+        -0.9313375949859619,
+        -0.23359115421772003,
+        -0.7108532786369324
+      ],
+      [
+        -0.49954935908317566,
+        0.2284930795431137,
+        -0.27142277359962463
+      ]
+    ],
+    "neighborIds": [
+      "ctx-lh-lateralorbitofrontal",
+      "ctx-lh-parsopercularis",
+      "ctx-lh-parsorbitalis",
+      "ctx-lh-rostralmiddlefrontal",
+      "ctx-lh-insula"
+    ]
+  },
+  {
+    "id": "ctx-lh-pericalcarine",
+    "atlasLabel": "pericalcarine",
+    "side": "left",
+    "meshId": "ctx-lh-pericalcarine",
+    "triangles": 238,
+    "bounds": [
+      [
+        -0.4057316482067108,
+        -0.1422605961561203,
+        1.076886773109436
+      ],
+      [
+        -0.020898034796118736,
+        0.21033760905265808,
+        1.6623848676681519
+      ]
+    ],
+    "neighborIds": [
+      "ctx-lh-cuneus",
+      "ctx-lh-lateraloccipital",
+      "ctx-lh-lingual",
+      "ctx-lh-precuneus"
+    ]
+  },
+  {
+    "id": "ctx-lh-postcentral",
+    "atlasLabel": "postcentral",
+    "side": "left",
+    "meshId": "ctx-lh-postcentral",
+    "triangles": 1185,
+    "bounds": [
+      [
+        -1.1063588857650757,
+        0.07252345979213715,
+        0.060665395110845566
+      ],
+      [
+        -0.061997901648283005,
+        1.3020665645599365,
+        0.7744506597518921
+      ]
+    ],
+    "neighborIds": [
+      "ctx-lh-paracentral",
+      "ctx-lh-precentral",
+      "ctx-lh-superiorparietal",
+      "ctx-lh-supramarginal",
+      "ctx-lh-insula"
+    ]
+  },
+  {
+    "id": "ctx-lh-posteriorcingulate",
+    "atlasLabel": "posteriorcingulate",
+    "side": "left",
+    "meshId": "ctx-lh-posteriorcingulate",
+    "triangles": 402,
+    "bounds": [
+      [
+        -0.2808544933795929,
+        0.4447792172431946,
+        -0.14709065854549408
+      ],
+      [
+        -0.011047818697988987,
+        0.7632313966751099,
+        0.6775789260864258
+      ]
+    ],
+    "neighborIds": [
+      "ctx-lh-caudalanteriorcingulate",
+      "ctx-lh-isthmuscingulate",
+      "ctx-lh-paracentral",
+      "ctx-lh-precuneus",
+      "ctx-lh-superiorfrontal"
+    ]
+  },
+  {
+    "id": "ctx-lh-precentral",
+    "atlasLabel": "precentral",
+    "side": "left",
+    "meshId": "ctx-lh-precentral",
+    "triangles": 1347,
+    "bounds": [
+      [
+        -1.0533928871154785,
+        -0.04531848430633545,
+        -0.15177516639232635
+      ],
+      [
+        -0.022594861686229706,
+        1.2891502380371094,
+        0.6751207113265991
+      ]
+    ],
+    "neighborIds": [
+      "ctx-lh-caudalmiddlefrontal",
+      "ctx-lh-paracentral",
+      "ctx-lh-parsopercularis",
+      "ctx-lh-postcentral",
+      "ctx-lh-superiorfrontal",
+      "ctx-lh-insula"
+    ]
+  },
+  {
+    "id": "ctx-lh-precuneus",
+    "atlasLabel": "precuneus",
+    "side": "left",
+    "meshId": "ctx-lh-precuneus",
+    "triangles": 903,
+    "bounds": [
+      [
+        -0.406472772359848,
+        0.05358084291219711,
+        0.5981005430221558
+      ],
+      [
+        -0.012277915142476559,
+        1.2519886493682861,
+        1.3193562030792236
+      ]
+    ],
+    "neighborIds": [
+      "ctx-lh-cuneus",
+      "ctx-lh-isthmuscingulate",
+      "ctx-lh-lingual",
+      "ctx-lh-paracentral",
+      "ctx-lh-pericalcarine",
+      "ctx-lh-posteriorcingulate",
+      "ctx-lh-superiorparietal"
+    ]
+  },
+  {
+    "id": "ctx-lh-rostralanteriorcingulate",
+    "atlasLabel": "rostralanteriorcingulate",
+    "side": "left",
+    "meshId": "ctx-lh-rostralanteriorcingulate",
+    "triangles": 164,
+    "bounds": [
+      [
+        -0.20044603943824768,
+        -0.23620854318141937,
+        -0.7806593179702759
+      ],
+      [
+        -0.017674842849373817,
+        0.35660019516944885,
+        -0.21880798041820526
+      ]
+    ],
+    "neighborIds": [
+      "ctx-lh-caudalanteriorcingulate",
+      "ctx-lh-medialorbitofrontal",
+      "ctx-lh-superiorfrontal"
+    ]
+  },
+  {
+    "id": "ctx-lh-rostralmiddlefrontal",
+    "atlasLabel": "rostralmiddlefrontal",
+    "side": "left",
+    "meshId": "ctx-lh-rostralmiddlefrontal",
+    "triangles": 912,
+    "bounds": [
+      [
+        -0.817501962184906,
+        -0.34863558411598206,
+        -1.1226255893707275
+      ],
+      [
+        -0.16869789361953735,
+        0.7302678823471069,
+        -0.27449318766593933
+      ]
+    ],
+    "neighborIds": [
+      "ctx-lh-caudalmiddlefrontal",
+      "ctx-lh-lateralorbitofrontal",
+      "ctx-lh-parsopercularis",
+      "ctx-lh-parsorbitalis",
+      "ctx-lh-parstriangularis",
+      "ctx-lh-superiorfrontal",
+      "ctx-lh-frontalpole"
+    ]
+  },
+  {
+    "id": "ctx-lh-superiorfrontal",
+    "atlasLabel": "superiorfrontal",
+    "side": "left",
+    "meshId": "ctx-lh-superiorfrontal",
+    "triangles": 1529,
+    "bounds": [
+      [
+        -0.4508231580257416,
+        -0.13264988362789154,
+        -1.1491228342056274
+      ],
+      [
+        -0.025649432092905045,
+        1.221413254737854,
+        0.27721107006073
+      ]
+    ],
+    "neighborIds": [
+      "ctx-lh-caudalanteriorcingulate",
+      "ctx-lh-caudalmiddlefrontal",
+      "ctx-lh-medialorbitofrontal",
+      "ctx-lh-paracentral",
+      "ctx-lh-posteriorcingulate",
+      "ctx-lh-precentral",
+      "ctx-lh-rostralanteriorcingulate",
+      "ctx-lh-rostralmiddlefrontal",
+      "ctx-lh-frontalpole"
+    ]
+  },
+  {
+    "id": "ctx-lh-superiorparietal",
+    "atlasLabel": "superiorparietal",
+    "side": "left",
+    "meshId": "ctx-lh-superiorparietal",
+    "triangles": 1315,
+    "bounds": [
+      [
+        -0.6731442809104919,
+        0.23628400266170502,
+        0.5863097906112671
+      ],
+      [
+        -0.03748670592904091,
+        1.2810343503952026,
+        1.627930998802185
+      ]
+    ],
+    "neighborIds": [
+      "ctx-lh-cuneus",
+      "ctx-lh-inferiorparietal",
+      "ctx-lh-lateraloccipital",
+      "ctx-lh-paracentral",
+      "ctx-lh-postcentral",
+      "ctx-lh-precuneus",
+      "ctx-lh-supramarginal"
+    ]
+  },
+  {
+    "id": "ctx-lh-superiortemporal",
+    "atlasLabel": "superiortemporal",
+    "side": "left",
+    "meshId": "ctx-lh-superiortemporal",
+    "triangles": 902,
+    "bounds": [
+      [
+        -1.145000696182251,
+        -0.6507011651992798,
+        -0.3727993369102478
+      ],
+      [
+        -0.5363920331001282,
+        0.34995517134666443,
+        0.9013320803642273
+      ]
+    ],
+    "neighborIds": [
+      "ctx-lh-bankssts",
+      "ctx-lh-middletemporal",
+      "ctx-lh-supramarginal",
+      "ctx-lh-temporalpole",
+      "ctx-lh-transversetemporal",
+      "ctx-lh-insula"
+    ]
+  },
+  {
+    "id": "ctx-lh-supramarginal",
+    "atlasLabel": "supramarginal",
+    "side": "left",
+    "meshId": "ctx-lh-supramarginal",
+    "triangles": 1080,
+    "bounds": [
+      [
+        -1.104406476020813,
+        0.20447684824466705,
+        0.30718761682510376
+      ],
+      [
+        -0.5525042414665222,
+        0.8240249752998352,
+        0.9669187664985657
+      ]
+    ],
+    "neighborIds": [
+      "ctx-lh-bankssts",
+      "ctx-lh-inferiorparietal",
+      "ctx-lh-postcentral",
+      "ctx-lh-superiorparietal",
+      "ctx-lh-superiortemporal",
+      "ctx-lh-insula"
+    ]
+  },
+  {
+    "id": "ctx-lh-frontalpole",
+    "atlasLabel": "frontalpole",
+    "side": "left",
+    "meshId": "ctx-lh-frontalpole",
+    "triangles": 32,
+    "bounds": [
+      [
+        -0.27874425053596497,
+        -0.37074533104896545,
+        -1.1475626230239868
+      ],
+      [
+        -0.031817857176065445,
+        -0.02492005005478859,
+        -0.972710371017456
+      ]
+    ],
+    "neighborIds": [
+      "ctx-lh-lateralorbitofrontal",
+      "ctx-lh-medialorbitofrontal",
+      "ctx-lh-rostralmiddlefrontal",
+      "ctx-lh-superiorfrontal"
+    ]
+  },
+  {
+    "id": "ctx-lh-temporalpole",
+    "atlasLabel": "temporalpole",
+    "side": "left",
+    "meshId": "ctx-lh-temporalpole",
+    "triangles": 100,
+    "bounds": [
+      [
+        -0.6941846609115601,
+        -0.769184947013855,
+        -0.3727993369102478
+      ],
+      [
+        -0.34029272198677063,
+        -0.3826519846916199,
+        -0.04497971758246422
+      ]
+    ],
+    "neighborIds": [
+      "ctx-lh-entorhinal",
+      "ctx-lh-fusiform",
+      "ctx-lh-inferiortemporal",
+      "ctx-lh-middletemporal",
+      "ctx-lh-superiortemporal",
+      "ctx-lh-insula"
+    ]
+  },
+  {
+    "id": "ctx-lh-transversetemporal",
+    "atlasLabel": "transversetemporal",
+    "side": "left",
+    "meshId": "ctx-lh-transversetemporal",
+    "triangles": 133,
+    "bounds": [
+      [
+        -0.9705515503883362,
+        -0.0446406751871109,
+        0.16168303787708282
+      ],
+      [
+        -0.5583049654960632,
+        0.2765160799026489,
+        0.5524514317512512
+      ]
+    ],
+    "neighborIds": [
+      "ctx-lh-superiortemporal",
+      "ctx-lh-insula"
+    ]
+  },
+  {
+    "id": "ctx-lh-insula",
+    "atlasLabel": "insula",
+    "side": "left",
+    "meshId": "ctx-lh-insula",
+    "triangles": 653,
+    "bounds": [
+      [
+        -0.7177500128746033,
+        -0.4636346697807312,
+        -0.4423229992389679
+      ],
+      [
+        -0.39805686473846436,
+        0.326786607503891,
+        0.5659104585647583
+      ]
+    ],
+    "neighborIds": [
+      "ctx-lh-entorhinal",
+      "ctx-lh-lateralorbitofrontal",
+      "ctx-lh-parsopercularis",
+      "ctx-lh-parstriangularis",
+      "ctx-lh-postcentral",
+      "ctx-lh-precentral",
+      "ctx-lh-superiortemporal",
+      "ctx-lh-supramarginal",
+      "ctx-lh-temporalpole",
+      "ctx-lh-transversetemporal"
+    ]
+  },
+  {
+    "id": "ctx-rh-bankssts",
+    "atlasLabel": "bankssts",
+    "side": "right",
+    "meshId": "ctx-rh-bankssts",
+    "triangles": 270,
+    "bounds": [
+      [
+        0.7733135223388672,
+        -0.053249113261699677,
+        0.5495678186416626
+      ],
+      [
+        1.138256549835205,
+        0.26563701033592224,
+        0.8820772171020508
+      ]
+    ],
+    "neighborIds": [
+      "ctx-rh-inferiorparietal",
+      "ctx-rh-middletemporal",
+      "ctx-rh-superiortemporal",
+      "ctx-rh-supramarginal"
+    ]
+  },
+  {
+    "id": "ctx-rh-caudalanteriorcingulate",
+    "atlasLabel": "caudalanteriorcingulate",
+    "side": "right",
+    "meshId": "ctx-rh-caudalanteriorcingulate",
+    "triangles": 201,
+    "bounds": [
+      [
+        0.017215924337506294,
+        0.17124031484127045,
+        -0.6644660234451294
+      ],
+      [
+        0.20324358344078064,
+        0.6890743970870972,
+        -0.06327889859676361
+      ]
+    ],
+    "neighborIds": [
+      "ctx-rh-posteriorcingulate",
+      "ctx-rh-rostralanteriorcingulate",
+      "ctx-rh-superiorfrontal"
+    ]
+  },
+  {
+    "id": "ctx-rh-caudalmiddlefrontal",
+    "atlasLabel": "caudalmiddlefrontal",
+    "side": "right",
+    "meshId": "ctx-rh-caudalmiddlefrontal",
+    "triangles": 438,
+    "bounds": [
+      [
+        0.3991474211215973,
+        0.41914501786231995,
+        -0.5046501755714417
+      ],
+      [
+        0.7648977637290955,
+        1.005652904510498,
+        0.10253060609102249
+      ]
+    ],
+    "neighborIds": [
+      "ctx-rh-parsopercularis",
+      "ctx-rh-precentral",
+      "ctx-rh-rostralmiddlefrontal",
+      "ctx-rh-superiorfrontal"
+    ]
+  },
+  {
+    "id": "ctx-rh-cuneus",
+    "atlasLabel": "cuneus",
+    "side": "right",
+    "meshId": "ctx-rh-cuneus",
+    "triangles": 197,
+    "bounds": [
+      [
+        0.019099166616797447,
+        0.07649104297161102,
+        1.0416995286941528
+      ],
+      [
+        0.3512563705444336,
+        0.6385942101478577,
+        1.677001714706421
+      ]
+    ],
+    "neighborIds": [
+      "ctx-rh-lateraloccipital",
+      "ctx-rh-pericalcarine",
+      "ctx-rh-precuneus",
+      "ctx-rh-superiorparietal"
+    ]
+  },
+  {
+    "id": "ctx-rh-entorhinal",
+    "atlasLabel": "entorhinal",
+    "side": "right",
+    "meshId": "ctx-rh-entorhinal",
+    "triangles": 103,
+    "bounds": [
+      [
+        0.2865813970565796,
+        -0.7290151119232178,
+        -0.15058200061321259
+      ],
+      [
+        0.5603092312812805,
+        -0.3193396031856537,
+        0.33465576171875
+      ]
+    ],
+    "neighborIds": [
+      "ctx-rh-fusiform",
+      "ctx-rh-parahippocampal",
+      "ctx-rh-temporalpole",
+      "ctx-rh-insula"
+    ]
+  },
+  {
+    "id": "ctx-rh-fusiform",
+    "atlasLabel": "fusiform",
+    "side": "right",
+    "meshId": "ctx-rh-fusiform",
+    "triangles": 589,
+    "bounds": [
+      [
+        0.36293455958366394,
+        -0.8065375685691833,
+        -0.1460336297750473
+      ],
+      [
+        0.8045393824577332,
+        -0.09174951165914536,
+        1.3729122877120972
+      ]
+    ],
+    "neighborIds": [
+      "ctx-rh-entorhinal",
+      "ctx-rh-inferiortemporal",
+      "ctx-rh-lateraloccipital",
+      "ctx-rh-lingual",
+      "ctx-rh-parahippocampal",
+      "ctx-rh-temporalpole"
+    ]
+  },
+  {
+    "id": "ctx-rh-inferiorparietal",
+    "atlasLabel": "inferiorparietal",
+    "side": "right",
+    "meshId": "ctx-rh-inferiorparietal",
+    "triangles": 1213,
+    "bounds": [
+      [
+        0.47460412979125977,
+        0.05548621341586113,
+        0.7035664319992065
+      ],
+      [
+        0.9833316802978516,
+        0.8472242951393127,
+        1.4525847434997559
+      ]
+    ],
+    "neighborIds": [
+      "ctx-rh-bankssts",
+      "ctx-rh-lateraloccipital",
+      "ctx-rh-middletemporal",
+      "ctx-rh-superiorparietal",
+      "ctx-rh-supramarginal"
+    ]
+  },
+  {
+    "id": "ctx-rh-inferiortemporal",
+    "atlasLabel": "inferiortemporal",
+    "side": "right",
+    "meshId": "ctx-rh-inferiortemporal",
+    "triangles": 527,
+    "bounds": [
+      [
+        0.4651763141155243,
+        -0.8065375685691833,
+        -0.2155945748090744
+      ],
+      [
+        1.0456020832061768,
+        0.020927973091602325,
+        1.1198302507400513
+      ]
+    ],
+    "neighborIds": [
+      "ctx-rh-fusiform",
+      "ctx-rh-lateraloccipital",
+      "ctx-rh-middletemporal",
+      "ctx-rh-temporalpole"
+    ]
+  },
+  {
+    "id": "ctx-rh-isthmuscingulate",
+    "atlasLabel": "isthmuscingulate",
+    "side": "right",
+    "meshId": "ctx-rh-isthmuscingulate",
+    "triangles": 294,
+    "bounds": [
+      [
+        0.013172639533877373,
+        -0.09290267527103424,
+        0.4640651047229767
+      ],
+      [
+        0.3739018142223358,
+        0.6050001978874207,
+        0.9876822233200073
+      ]
+    ],
+    "neighborIds": [
+      "ctx-rh-lingual",
+      "ctx-rh-parahippocampal",
+      "ctx-rh-posteriorcingulate",
+      "ctx-rh-precuneus"
+    ]
+  },
+  {
+    "id": "ctx-rh-lateraloccipital",
+    "atlasLabel": "lateraloccipital",
+    "side": "right",
+    "meshId": "ctx-rh-lateraloccipital",
+    "triangles": 739,
+    "bounds": [
+      [
+        0.09406077116727829,
+        -0.31970274448394775,
+        1.0208160877227783
+      ],
+      [
+        0.8647667765617371,
+        0.3734961152076721,
+        1.7405178546905518
+      ]
+    ],
+    "neighborIds": [
+      "ctx-rh-cuneus",
+      "ctx-rh-fusiform",
+      "ctx-rh-inferiorparietal",
+      "ctx-rh-inferiortemporal",
+      "ctx-rh-lingual",
+      "ctx-rh-middletemporal",
+      "ctx-rh-pericalcarine",
+      "ctx-rh-superiorparietal"
+    ]
+  },
+  {
+    "id": "ctx-rh-lateralorbitofrontal",
+    "atlasLabel": "lateralorbitofrontal",
+    "side": "right",
+    "meshId": "ctx-rh-lateralorbitofrontal",
+    "triangles": 540,
+    "bounds": [
+      [
+        0.07528258115053177,
+        -0.49205219745635986,
+        -1.0241132974624634
+      ],
+      [
+        0.758806049823761,
+        0.05224505811929703,
+        -0.049868639558553696
+      ]
+    ],
+    "neighborIds": [
+      "ctx-rh-medialorbitofrontal",
+      "ctx-rh-parsorbitalis",
+      "ctx-rh-parstriangularis",
+      "ctx-rh-rostralmiddlefrontal",
+      "ctx-rh-frontalpole",
+      "ctx-rh-insula"
+    ]
+  },
+  {
+    "id": "ctx-rh-lingual",
+    "atlasLabel": "lingual",
+    "side": "right",
+    "meshId": "ctx-rh-lingual",
+    "triangles": 486,
+    "bounds": [
+      [
+        0.01453789696097374,
+        -0.2859182059764862,
+        0.6586936712265015
+      ],
+      [
+        0.5504835844039917,
+        0.17312389612197876,
+        1.6311813592910767
+      ]
+    ],
+    "neighborIds": [
+      "ctx-rh-fusiform",
+      "ctx-rh-isthmuscingulate",
+      "ctx-rh-lateraloccipital",
+      "ctx-rh-parahippocampal",
+      "ctx-rh-pericalcarine",
+      "ctx-rh-precuneus"
+    ]
+  },
+  {
+    "id": "ctx-rh-medialorbitofrontal",
+    "atlasLabel": "medialorbitofrontal",
+    "side": "right",
+    "meshId": "ctx-rh-medialorbitofrontal",
+    "triangles": 352,
+    "bounds": [
+      [
+        0.024871330708265305,
+        -0.49347227811813354,
+        -1.1264890432357788
+      ],
+      [
+        0.22275111079216003,
+        0.03020569495856762,
+        -0.05999082699418068
+      ]
+    ],
+    "neighborIds": [
+      "ctx-rh-lateralorbitofrontal",
+      "ctx-rh-rostralanteriorcingulate",
+      "ctx-rh-superiorfrontal",
+      "ctx-rh-frontalpole"
+    ]
+  },
+  {
+    "id": "ctx-rh-middletemporal",
+    "atlasLabel": "middletemporal",
+    "side": "right",
+    "meshId": "ctx-rh-middletemporal",
+    "triangles": 631,
+    "bounds": [
+      [
+        0.6309096217155457,
+        -0.7021065354347229,
+        -0.32995328307151794
+      ],
+      [
+        1.1641072034835815,
+        0.18224899470806122,
+        1.075870394706726
+      ]
+    ],
+    "neighborIds": [
+      "ctx-rh-bankssts",
+      "ctx-rh-inferiorparietal",
+      "ctx-rh-inferiortemporal",
+      "ctx-rh-lateraloccipital",
+      "ctx-rh-superiortemporal",
+      "ctx-rh-temporalpole"
+    ]
+  },
+  {
+    "id": "ctx-rh-parahippocampal",
+    "atlasLabel": "parahippocampal",
+    "side": "right",
+    "meshId": "ctx-rh-parahippocampal",
+    "triangles": 223,
+    "bounds": [
+      [
+        0.24029378592967987,
+        -0.5561707019805908,
+        0.22454096376895905
+      ],
+      [
+        0.6097185015678406,
+        -0.028184138238430023,
+        0.8145076036453247
+      ]
+    ],
+    "neighborIds": [
+      "ctx-rh-entorhinal",
+      "ctx-rh-fusiform",
+      "ctx-rh-isthmuscingulate",
+      "ctx-rh-lingual"
+    ]
+  },
+  {
+    "id": "ctx-rh-paracentral",
+    "atlasLabel": "paracentral",
+    "side": "right",
+    "meshId": "ctx-rh-paracentral",
+    "triangles": 478,
+    "bounds": [
+      [
+        0.008183169178664684,
+        0.6471747159957886,
+        0.09652192890644073
+      ],
+      [
+        0.2809551954269409,
+        1.2894412279129028,
+        0.7336829900741577
+      ]
+    ],
+    "neighborIds": [
+      "ctx-rh-postcentral",
+      "ctx-rh-posteriorcingulate",
+      "ctx-rh-precentral",
+      "ctx-rh-precuneus",
+      "ctx-rh-superiorfrontal"
+    ]
+  },
+  {
+    "id": "ctx-rh-parsopercularis",
+    "atlasLabel": "parsopercularis",
+    "side": "right",
+    "meshId": "ctx-rh-parsopercularis",
+    "triangles": 310,
+    "bounds": [
+      [
+        0.5547043085098267,
+        -0.03801838681101799,
+        -0.48747217655181885
+      ],
+      [
+        0.9820273518562317,
+        0.4602726399898529,
+        -0.05428432673215866
+      ]
+    ],
+    "neighborIds": [
+      "ctx-rh-caudalmiddlefrontal",
+      "ctx-rh-parstriangularis",
+      "ctx-rh-precentral",
+      "ctx-rh-rostralmiddlefrontal",
+      "ctx-rh-insula"
+    ]
+  },
+  {
+    "id": "ctx-rh-parsorbitalis",
+    "atlasLabel": "parsorbitalis",
+    "side": "right",
+    "meshId": "ctx-rh-parsorbitalis",
+    "triangles": 115,
+    "bounds": [
+      [
+        0.5136561989784241,
+        -0.2854888141155243,
+        -0.9413977265357971
+      ],
+      [
+        0.8762719035148621,
+        -0.04453645274043083,
+        -0.39842090010643005
+      ]
+    ],
+    "neighborIds": [
+      "ctx-rh-lateralorbitofrontal",
+      "ctx-rh-parstriangularis",
+      "ctx-rh-rostralmiddlefrontal"
+    ]
+  },
+  {
+    "id": "ctx-rh-parstriangularis",
+    "atlasLabel": "parstriangularis",
+    "side": "right",
+    "meshId": "ctx-rh-parstriangularis",
+    "triangles": 300,
+    "bounds": [
+      [
+        0.5301805734634399,
+        -0.18752577900886536,
+        -0.7169844508171082
+      ],
+      [
+        0.9648878574371338,
+        0.3476673662662506,
+        -0.3177737891674042
+      ]
+    ],
+    "neighborIds": [
+      "ctx-rh-lateralorbitofrontal",
+      "ctx-rh-parsopercularis",
+      "ctx-rh-parsorbitalis",
+      "ctx-rh-rostralmiddlefrontal",
+      "ctx-rh-insula"
+    ]
+  },
+  {
+    "id": "ctx-rh-pericalcarine",
+    "atlasLabel": "pericalcarine",
+    "side": "right",
+    "meshId": "ctx-rh-pericalcarine",
+    "triangles": 231,
+    "bounds": [
+      [
+        0.01819625310599804,
+        -0.16700193285942078,
+        1.0416995286941528
+      ],
+      [
+        0.40257149934768677,
+        0.22942395508289337,
+        1.6926894187927246
+      ]
+    ],
+    "neighborIds": [
+      "ctx-rh-cuneus",
+      "ctx-rh-lateraloccipital",
+      "ctx-rh-lingual",
+      "ctx-rh-precuneus"
+    ]
+  },
+  {
+    "id": "ctx-rh-postcentral",
+    "atlasLabel": "postcentral",
+    "side": "right",
+    "meshId": "ctx-rh-postcentral",
+    "triangles": 1143,
+    "bounds": [
+      [
+        0.020070398226380348,
+        0.09380427747964859,
+        0.02467663772404194
+      ],
+      [
+        1.1325955390930176,
+        1.3201825618743896,
+        0.7225404381752014
+      ]
+    ],
+    "neighborIds": [
+      "ctx-rh-paracentral",
+      "ctx-rh-precentral",
+      "ctx-rh-precuneus",
+      "ctx-rh-superiorparietal",
+      "ctx-rh-supramarginal",
+      "ctx-rh-insula"
+    ]
+  },
+  {
+    "id": "ctx-rh-posteriorcingulate",
+    "atlasLabel": "posteriorcingulate",
+    "side": "right",
+    "meshId": "ctx-rh-posteriorcingulate",
+    "triangles": 374,
+    "bounds": [
+      [
+        0.015849534422159195,
+        0.4438346028327942,
+        -0.16405156254768372
+      ],
+      [
+        0.26901471614837646,
+        0.7599602937698364,
+        0.6646842956542969
+      ]
+    ],
+    "neighborIds": [
+      "ctx-rh-caudalanteriorcingulate",
+      "ctx-rh-isthmuscingulate",
+      "ctx-rh-paracentral",
+      "ctx-rh-precuneus",
+      "ctx-rh-superiorfrontal"
+    ]
+  },
+  {
+    "id": "ctx-rh-precentral",
+    "atlasLabel": "precentral",
+    "side": "right",
+    "meshId": "ctx-rh-precentral",
+    "triangles": 1344,
+    "bounds": [
+      [
+        0.02969704195857048,
+        -0.03380816802382469,
+        -0.17836789786815643
+      ],
+      [
+        1.0799524784088135,
+        1.284076452255249,
+        0.5851584076881409
+      ]
+    ],
+    "neighborIds": [
+      "ctx-rh-caudalmiddlefrontal",
+      "ctx-rh-paracentral",
+      "ctx-rh-parsopercularis",
+      "ctx-rh-postcentral",
+      "ctx-rh-superiorfrontal",
+      "ctx-rh-insula"
+    ]
+  },
+  {
+    "id": "ctx-rh-precuneus",
+    "atlasLabel": "precuneus",
+    "side": "right",
+    "meshId": "ctx-rh-precuneus",
+    "triangles": 1004,
+    "bounds": [
+      [
+        0.020187176764011383,
+        0.07069313526153564,
+        0.628673255443573
+      ],
+      [
+        0.43257972598075867,
+        1.3027851581573486,
+        1.3322679996490479
+      ]
+    ],
+    "neighborIds": [
+      "ctx-rh-cuneus",
+      "ctx-rh-isthmuscingulate",
+      "ctx-rh-lingual",
+      "ctx-rh-paracentral",
+      "ctx-rh-pericalcarine",
+      "ctx-rh-postcentral",
+      "ctx-rh-posteriorcingulate",
+      "ctx-rh-superiorparietal"
+    ]
+  },
+  {
+    "id": "ctx-rh-rostralanteriorcingulate",
+    "atlasLabel": "rostralanteriorcingulate",
+    "side": "right",
+    "meshId": "ctx-rh-rostralanteriorcingulate",
+    "triangles": 123,
+    "bounds": [
+      [
+        0.023371629416942596,
+        -0.22936353087425232,
+        -0.7451637387275696
+      ],
+      [
+        0.23443590104579926,
+        0.3111908733844757,
+        -0.1261427253484726
+      ]
+    ],
+    "neighborIds": [
+      "ctx-rh-caudalanteriorcingulate",
+      "ctx-rh-medialorbitofrontal",
+      "ctx-rh-superiorfrontal"
+    ]
+  },
+  {
+    "id": "ctx-rh-rostralmiddlefrontal",
+    "atlasLabel": "rostralmiddlefrontal",
+    "side": "right",
+    "meshId": "ctx-rh-rostralmiddlefrontal",
+    "triangles": 982,
+    "bounds": [
+      [
+        0.20736463367938995,
+        -0.32281970977783203,
+        -1.142152190208435
+      ],
+      [
+        0.85765141248703,
+        0.8123623728752136,
+        -0.24531033635139465
+      ]
+    ],
+    "neighborIds": [
+      "ctx-rh-caudalmiddlefrontal",
+      "ctx-rh-lateralorbitofrontal",
+      "ctx-rh-parsopercularis",
+      "ctx-rh-parsorbitalis",
+      "ctx-rh-parstriangularis",
+      "ctx-rh-superiorfrontal",
+      "ctx-rh-frontalpole"
+    ]
+  },
+  {
+    "id": "ctx-rh-superiorfrontal",
+    "atlasLabel": "superiorfrontal",
+    "side": "right",
+    "meshId": "ctx-rh-superiorfrontal",
+    "triangles": 1478,
+    "bounds": [
+      [
+        0.04808995872735977,
+        -0.06615808606147766,
+        -1.152601718902588
+      ],
+      [
+        0.4391571879386902,
+        1.207434058189392,
+        0.20543740689754486
+      ]
+    ],
+    "neighborIds": [
+      "ctx-rh-caudalanteriorcingulate",
+      "ctx-rh-caudalmiddlefrontal",
+      "ctx-rh-medialorbitofrontal",
+      "ctx-rh-paracentral",
+      "ctx-rh-posteriorcingulate",
+      "ctx-rh-precentral",
+      "ctx-rh-rostralanteriorcingulate",
+      "ctx-rh-rostralmiddlefrontal",
+      "ctx-rh-frontalpole"
+    ]
+  },
+  {
+    "id": "ctx-rh-superiorparietal",
+    "atlasLabel": "superiorparietal",
+    "side": "right",
+    "meshId": "ctx-rh-superiorparietal",
+    "triangles": 1284,
+    "bounds": [
+      [
+        0.048260074108839035,
+        0.2549256980419159,
+        0.5731967687606812
+      ],
+      [
+        0.6499811410903931,
+        1.3146331310272217,
+        1.543494462966919
+      ]
+    ],
+    "neighborIds": [
+      "ctx-rh-cuneus",
+      "ctx-rh-inferiorparietal",
+      "ctx-rh-lateraloccipital",
+      "ctx-rh-postcentral",
+      "ctx-rh-precuneus",
+      "ctx-rh-supramarginal"
+    ]
+  },
+  {
+    "id": "ctx-rh-superiortemporal",
+    "atlasLabel": "superiortemporal",
+    "side": "right",
+    "meshId": "ctx-rh-superiortemporal",
+    "triangles": 867,
+    "bounds": [
+      [
+        0.5806233286857605,
+        -0.6333328485488892,
+        -0.374946653842926
+      ],
+      [
+        1.1637072563171387,
+        0.3274581730365753,
+        0.6844719648361206
+      ]
+    ],
+    "neighborIds": [
+      "ctx-rh-bankssts",
+      "ctx-rh-middletemporal",
+      "ctx-rh-supramarginal",
+      "ctx-rh-temporalpole",
+      "ctx-rh-transversetemporal",
+      "ctx-rh-insula"
+    ]
+  },
+  {
+    "id": "ctx-rh-supramarginal",
+    "atlasLabel": "supramarginal",
+    "side": "right",
+    "meshId": "ctx-rh-supramarginal",
+    "triangles": 1019,
+    "bounds": [
+      [
+        0.5485973358154297,
+        0.21456308662891388,
+        0.25291335582733154
+      ],
+      [
+        1.1310203075408936,
+        0.8560980558395386,
+        0.8243650794029236
+      ]
+    ],
+    "neighborIds": [
+      "ctx-rh-bankssts",
+      "ctx-rh-inferiorparietal",
+      "ctx-rh-postcentral",
+      "ctx-rh-superiorparietal",
+      "ctx-rh-superiortemporal",
+      "ctx-rh-transversetemporal",
+      "ctx-rh-insula"
+    ]
+  },
+  {
+    "id": "ctx-rh-frontalpole",
+    "atlasLabel": "frontalpole",
+    "side": "right",
+    "meshId": "ctx-rh-frontalpole",
+    "triangles": 47,
+    "bounds": [
+      [
+        0.0434197336435318,
+        -0.38649532198905945,
+        -1.1518219709396362
+      ],
+      [
+        0.3049493730068207,
+        0.000373599526938051,
+        -0.9611877202987671
+      ]
+    ],
+    "neighborIds": [
+      "ctx-rh-lateralorbitofrontal",
+      "ctx-rh-medialorbitofrontal",
+      "ctx-rh-rostralmiddlefrontal",
+      "ctx-rh-superiorfrontal"
+    ]
+  },
+  {
+    "id": "ctx-rh-temporalpole",
+    "atlasLabel": "temporalpole",
+    "side": "right",
+    "meshId": "ctx-rh-temporalpole",
+    "triangles": 99,
+    "bounds": [
+      [
+        0.3405610918998718,
+        -0.7494564652442932,
+        -0.374946653842926
+      ],
+      [
+        0.7237768173217773,
+        -0.35401806235313416,
+        0.07455690205097198
+      ]
+    ],
+    "neighborIds": [
+      "ctx-rh-entorhinal",
+      "ctx-rh-fusiform",
+      "ctx-rh-inferiortemporal",
+      "ctx-rh-middletemporal",
+      "ctx-rh-superiortemporal",
+      "ctx-rh-insula"
+    ]
+  },
+  {
+    "id": "ctx-rh-transversetemporal",
+    "atlasLabel": "transversetemporal",
+    "side": "right",
+    "meshId": "ctx-rh-transversetemporal",
+    "triangles": 90,
+    "bounds": [
+      [
+        0.5696684122085571,
+        -0.004233727231621742,
+        0.130013570189476
+      ],
+      [
+        0.9589086174964905,
+        0.2864614725112915,
+        0.5209516882896423
+      ]
+    ],
+    "neighborIds": [
+      "ctx-rh-superiortemporal",
+      "ctx-rh-supramarginal",
+      "ctx-rh-insula"
+    ]
+  },
+  {
+    "id": "ctx-rh-insula",
+    "atlasLabel": "insula",
+    "side": "right",
+    "meshId": "ctx-rh-insula",
+    "triangles": 642,
+    "bounds": [
+      [
+        0.3962455093860626,
+        -0.4636678695678711,
+        -0.44196462631225586
+      ],
+      [
+        0.7322691679000854,
+        0.32785171270370483,
+        0.4798260033130646
+      ]
+    ],
+    "neighborIds": [
+      "ctx-rh-entorhinal",
+      "ctx-rh-lateralorbitofrontal",
+      "ctx-rh-parsopercularis",
+      "ctx-rh-parstriangularis",
+      "ctx-rh-postcentral",
+      "ctx-rh-precentral",
+      "ctx-rh-superiortemporal",
+      "ctx-rh-supramarginal",
+      "ctx-rh-temporalpole",
+      "ctx-rh-transversetemporal"
+    ]
+  }
+]
