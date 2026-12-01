@@ -8,6 +8,7 @@ import { sourceById } from '../../data/brain/sources';
 import { useBrainStore } from '../../services/brain/brainSelectionService';
 import { usePerceptionLabStore } from './simulations/labStore';
 import { simulationComponent } from './simulations/registry';
+import { HumanVisualization } from './simulations/HumanVisualization';
 import { GuideGrid, ProcessingPipeline, SimNote } from './simulations/shared';
 import './simulations/simulations.css';
 
@@ -30,15 +31,16 @@ const EVIDENCE_LABELS: Record<string, string> = {
 
 export function PerceptionLab() {
   const disorderId = usePerceptionLabStore(s => s.disorderId);
+  const [tab, setTab] = useState<LabTab>('overview');
+  useEffect(() => { if (!disorderId) setTab('overview'); }, [disorderId]);
   if (!disorderId) return null;
-  return <LabPanel key={disorderId} disorderId={disorderId} />;
+  return <LabPanel key={disorderId} disorderId={disorderId} tab={tab} setTab={setTab} />;
 }
 
-function LabPanel({ disorderId }: { disorderId: string }) {
+function LabPanel({ disorderId, tab, setTab }: { disorderId: string; tab: LabTab; setTab: (tab: LabTab) => void }) {
   const root = disorderById[disorderId];
   const subtypeId = usePerceptionLabStore(s => s.subtypeId);
   const minimized = usePerceptionLabStore(s => s.minimized);
-  const [tab, setTab] = useState<LabTab>('overview');
   const brain = useBrainStore();
 
   const sim = useMemo(() => simulationForDisorderId(disorderId), [disorderId]);
@@ -70,7 +72,7 @@ function LabPanel({ disorderId }: { disorderId: string }) {
   };
 
   return (
-    <aside className="perception-lab" aria-label={`Perception lab — ${record.name}`} data-testid="perception-lab">
+    <aside className={`perception-lab ${tab === 'experience' ? 'perception-lab--experience' : ''}`} aria-label={`Perception lab — ${record.name}`} data-testid="perception-lab">
       <header className="perception-lab__head">
         <div>
           <span className="eyebrow" style={{ marginBottom: 2 }}>
@@ -185,6 +187,9 @@ function LabPanel({ disorderId }: { disorderId: string }) {
 
         {tab === 'experience' && sim && (
           <>
+            <HumanVisualization sim={sim} modeId={modeId} setMode={setModeId} />
+            <div className="hv-exercise" id="lab-interactive-exercise">
+            <div className="hv-exercise__heading"><span>CONTINUE EXPLORING / 02</span><h2>Try the interactive exercise.</h2><p>Explore this pathway through a hands-on demonstration.</p></div>
             <ProcessingPipeline steps={sim.processingSteps} affected={affectedMode} mode={modeId} />
             <SimNote>
               Green stages are intact in this mode; amber stages are the processing that may be disrupted. Step-by-step, not one region → one
@@ -212,6 +217,7 @@ function LabPanel({ disorderId }: { disorderId: string }) {
               >
                 Isolate affected structures
               </button>
+            </div>
             </div>
           </>
         )}
