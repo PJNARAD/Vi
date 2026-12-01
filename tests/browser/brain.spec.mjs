@@ -351,3 +351,130 @@ test('existing mathematical modules still open and render after leaving the brai
   await expect(page.locator('.brain-canvas canvas')).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test('immersive full-screen brain mode: enter, floating controls, resize, exit — state preserved', async ({ page }) => {
+  test.setTimeout(120_000);
+  await ready(page);
+  await page.getByLabel('Search brain anatomy').fill('left hippocampus');
+  await page.getByTestId('structure-sub-lh-hippocampus').click();
+  await expect(page.getByTestId('brain-selected-name')).toHaveText('Left hippocampus');
+
+  // enter immersive mode (native Fullscreen API when allowed, CSS fallback otherwise)
+  await page.getByTestId('brain-fullscreen').click();
+  await expect(page.locator('.brain-explorer')).toHaveClass(/brain-explorer--immersive/);
+  await expect(page.locator('.brain-immersive-bar')).toBeVisible();
+  await expect(page.locator('.brain-canvas canvas')).toBeVisible();
+
+  // the renderer resizes to fill the display
+  await expect
+    .poll(async () => {
+      const box = await page.locator('.brain-canvas canvas').boundingBox();
+      return box ? Math.round(box.width) : 0;
+    })
+    .toBeGreaterThan(1200);
+  const box = await page.locator('.brain-canvas canvas').boundingBox();
+  expect(box.height).toBeGreaterThan(700);
+
+  // selection survives the transition
+  await expect(page.getByTestId('brain-selected-name')).toHaveText('Left hippocampus');
+
+  // panel collapse/restore from the floating controls
+  await expect(page.getByTestId('immersive-atlas')).toHaveAttribute('aria-pressed', 'true');
+  await page.getByTestId('immersive-atlas').click();
+  await expect(page.getByTestId('immersive-atlas')).toHaveAttribute('aria-pressed', 'false');
+  await page.getByTestId('immersive-atlas').click();
+  await expect(page.getByTestId('immersive-atlas')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.brain-browser')).toBeVisible();
+
+  // quick opacity controls + camera toolbar stay reachable
+  await page.getByTestId('immersive-opacity').click();
+  await page.getByLabel('Cortical peel opacity (immersive)').fill('0.3');
+  await expect(page.getByLabel('Anatomical camera view')).toBeVisible();
+
+  // exit with the floating control
+  await page.getByTestId('immersive-exit').click();
+  await expect(page.locator('.brain-explorer')).not.toHaveClass(/brain-explorer--immersive/);
+  await expect(page.getByTestId('brain-selected-name')).toHaveText('Left hippocampus');
+
+  // enter again and leave with the Escape key
+  await page.getByTestId('brain-fullscreen').click();
+  await expect(page.locator('.brain-explorer')).toHaveClass(/brain-explorer--immersive/);
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(500);
+  const stillImmersive = await page.locator('.brain-explorer').evaluate(el => el.classList.contains('brain-explorer--immersive'));
+  if (stillImmersive) await page.getByTestId('immersive-exit').click();
+  await expect(page.locator('.brain-explorer')).not.toHaveClass(/brain-explorer--immersive/);
+  await expect(page.getByTestId('brain-selected-name')).toHaveText('Left hippocampus');
+  await frame(page);
+  await page.screenshot({ path: 'test-results/brain-immersive.png' });
+});
+
+test('perception lab: interactive, disorder-specific demonstrations wired to the 3D brain', async ({ page }) => {
+  test.setTimeout(120_000);
+  await ready(page);
+  await page.getByRole('button', { name: 'disorders', exact: true }).first().click();
+  await page.getByTestId('experience-prosopagnosia').click();
+  const lab = page.getByTestId('perception-lab');
+  await expect(lab).toBeVisible();
+  await expect(lab).toContainText('Recognition vs. elementary sensation');
+
+  await lab.getByRole('button', { name: 'Experience', exact: true }).click();
+  await expect(page.getByTestId('sim-mode-affected')).toBeVisible();
+  await page.getByTestId('sim-mode-affected').click();
+  await expect(page.locator('.sim-pipeline__step[data-state="affected"]').first()).toBeVisible();
+
+  // faces stay sharp: SVG faces are drawn, perception stage answerable in affected mode
+  await expect(page.locator('.sim-quizface svg').first()).toBeVisible();
+  await page.locator('.sim-choice').first().click();
+  await expect(page.locator('.sim-feedback--ok').first()).toBeVisible();
+
+  // identity stage: recognition fails, voice cue compensates
+  await page.getByTestId('sim-choice-ava').click();
+  await expect(page.getByTestId('sim-voice-cue')).toBeVisible();
+  await page.getByTestId('sim-voice-cue').click();
+  await expect(lab).toContainText('The person is');
+
+  // seven-point guide visible
+  expect(await page.locator('.sim-guide > div').count()).toBe(7);
+
+  // connect to the 3D brain, then keep context while the lab is minimized
+  await page.getByTestId('lab-show-in-brain').click();
+  await expect(page.getByTestId('perception-lab-pill')).toBeVisible();
+  const highlighted = await page.evaluate(
+    async () => (await import('/src/services/brain/brainSelectionService.ts')).useBrainStore.getState().highlighted,
+  );
+  expect(highlighted.length).toBeGreaterThan(5);
+  await frame(page);
+  await page.screenshot({ path: 'test-results/brain-perception-lab.png' });
+
+  // a different condition gets a genuinely different demonstration
+  await page.getByTestId('lab-restore').click();
+  await lab.getByRole('button', { name: 'Close perception lab' }).click();
+  await expect(page.getByTestId('perception-lab')).toHaveCount(0);
+  await page.getByTestId('experience-visual-agnosia').click();
+  await lab.getByRole('button', { name: 'Experience', exact: true }).click();
+  await page.getByTestId('sim-mode-apperceptive').click();
+  await expect(page.getByLabel('Perceptual grouping strength')).toBeVisible();
+  await page.getByLabel('Perceptual grouping strength').fill('0.9');
+  await page.getByTestId('sim-candidate-same').click();
+  await expect(page.locator('.sim-objcard.is-correct')).toHaveCount(1);
+});
+
+test('immersive mode adapts to mobile with bottom-sheet panels', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await ready(page);
+  await page.getByTestId('brain-fullscreen').click();
+  await expect(page.locator('.brain-explorer')).toHaveClass(/brain-explorer--immersive/);
+  await expect(page.locator('.brain-explorer')).toHaveClass(/brain-explorer--sheet-closed/);
+  await expect(page.locator('.brain-canvas canvas')).toBeVisible();
+
+  await page.getByTestId('immersive-atlas').click();
+  await expect(page.locator('.brain-explorer')).not.toHaveClass(/brain-explorer--sheet-closed/);
+  await expect(page.locator('.brain-browser')).toBeVisible();
+
+  await page.getByTestId('immersive-exit').click();
+  await expect(page.locator('.brain-explorer')).not.toHaveClass(/brain-explorer--immersive/);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});
+

@@ -1,0 +1,193 @@
+/* Perception-lab simulation widgets — share Vi's design tokens from global.css. */
+
+.pill--sim { color: var(--gold); border-color: rgba(255, 209, 102, 0.45); font-size: 9px; white-space: nowrap; }
+
+.sim-stage { border: 1px solid var(--border); border-radius: 10px; background: var(--panel-2); overflow: hidden; margin: 10px 0; }
+.sim-stage__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-bottom: 1px solid var(--border); background: rgba(0, 0, 0, 0.18); }
+.sim-stage__head strong { font-size: 12px; }
+.sim-stage__body { padding: 10px; display: flex; flex-direction: column; gap: 10px; }
+
+.sim-modes { display: flex; flex-wrap: wrap; gap: 5px; }
+.sim-modes button {
+  border: 1px solid var(--border); background: var(--bg); color: var(--text-2); border-radius: 999px;
+  padding: 6px 11px; font-size: 11px; cursor: pointer; min-height: 30px;
+}
+.sim-modes button.is-active { border-color: var(--cyan); background: rgba(0, 213, 232, 0.12); color: var(--text); }
+.sim-mode-desc { font-size: 11.5px; color: var(--text-2); margin: 0; line-height: 1.55; }
+
+.sim-pipeline { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; align-items: stretch; margin: 4px 0; padding: 0; }
+.sim-pipeline__step {
+  position: relative; display: flex; align-items: center; gap: 6px; font-size: 10.5px; line-height: 1.35;
+  border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; background: var(--bg); color: var(--text-2); flex: 1 1 130px;
+}
+.sim-pipeline__step.is-intact { border-color: rgba(85, 214, 165, 0.4); }
+.sim-pipeline__step.is-affected { border-color: rgba(245, 184, 75, 0.65); background: rgba(245, 184, 75, 0.08); color: var(--text); }
+.sim-pipeline__index {
+  display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08); font: 9px var(--mono); flex-shrink: 0;
+}
+.sim-pipeline__step.is-affected .sim-pipeline__index { background: rgba(245, 184, 75, 0.25); color: var(--gold); }
+.sim-pipeline__arrow { position: absolute; right: -11px; color: var(--text-3); font-size: 11px; }
+.sim-pipeline__step:last-child .sim-pipeline__arrow { display: none; }
+
+.sim-guide { margin: 8px 0; display: grid; gap: 8px; }
+.sim-guide > div { border-left: 2px solid rgba(0, 213, 232, 0.4); padding-left: 9px; }
+.sim-guide dt { font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-3); margin-bottom: 2px; }
+.sim-guide dd { margin: 0; font-size: 11.5px; color: var(--text-2); line-height: 1.6; }
+
+.sim-feedback { margin: 0; font-size: 11.5px; line-height: 1.55; border: 1px solid var(--border); border-left-width: 3px; border-radius: 7px; padding: 7px 9px; background: rgba(0, 0, 0, 0.16); color: var(--text-2); }
+.sim-feedback--ok { border-left-color: var(--green); }
+.sim-feedback--warn { border-left-color: var(--warning); }
+.sim-feedback--bad { border-left-color: var(--error); }
+.sim-feedback--info { border-left-color: var(--cyan); }
+
+.sim-choices { display: grid; gap: 6px; }
+.sim-choices--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.sim-choices--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.sim-choice {
+  border: 1px solid var(--border); background: var(--bg); color: var(--text-2); border-radius: 8px; padding: 8px;
+  font-size: 11.5px; cursor: pointer; text-align: center; min-height: 38px; transition: border-color 0.12s, background 0.12s;
+}
+.sim-choice:hover:not(:disabled) { border-color: var(--border-strong); color: var(--text); }
+.sim-choice:disabled { cursor: default; opacity: 0.75; }
+.sim-choice.is-selected { border-color: var(--cyan); background: rgba(0, 213, 232, 0.1); color: var(--text); }
+.sim-choice.is-correct { border-color: var(--green); background: rgba(85, 214, 165, 0.12); color: var(--text); opacity: 1; }
+.sim-choice.is-wrong { border-color: var(--error); background: rgba(240, 113, 120, 0.1); opacity: 1; }
+
+.sim-note { margin: 0; font-size: 10.5px; color: var(--text-3); line-height: 1.55; }
+.sim-fact { display: grid; grid-template-columns: 140px 1fr; gap: 8px; font-size: 11.5px; padding: 6px 0; border-bottom: 1px dashed rgba(255, 255, 255, 0.07); }
+.sim-fact > span { color: var(--text-3); font-size: 10.5px; }
+.sim-fact > div { color: var(--text-2); line-height: 1.55; }
+
+/* ---------------------------------------------------------- face sim */
+.sim-facegrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; }
+.sim-facecard { border: 1px solid var(--border); border-radius: 9px; background: var(--bg); padding: 8px; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
+.sim-facecard strong { font-size: 12px; }
+.sim-facecard span { font-size: 10px; color: var(--text-3); line-height: 1.4; }
+.sim-facecard.is-target { border-color: var(--cyan); box-shadow: 0 0 0 2px rgba(0, 213, 232, 0.18); }
+.sim-quizfaces { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.sim-quizface { border: 1px solid var(--border); border-radius: 10px; background: var(--bg); padding: 6px; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.sim-quizface.is-picked { border-color: var(--gold); }
+.sim-featureq { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* -------------------------------------------------------- object sim */
+.sim-objrow { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; }
+.sim-objcard { border: 1px solid var(--border); border-radius: 10px; background: var(--bg); padding: 6px 10px; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; }
+.sim-objcard.is-target { border-color: var(--cyan); }
+.sim-objcard.is-picked { border-color: var(--gold); }
+.sim-objcard.is-correct { border-color: var(--green); box-shadow: 0 0 0 2px rgba(85, 214, 165, 0.16); }
+.sim-objcard figcaption { font-size: 10.5px; color: var(--text-3); }
+.sim-slider { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--text-2); }
+.sim-slider input { flex: 1; accent-color: var(--cyan); }
+.sim-slider output { font: 10px var(--mono); color: var(--text-3); min-width: 42px; text-align: right; }
+
+/* ------------------------------------------------------- sound sim */
+.sim-soundrow { display: flex; flex-wrap: wrap; gap: 6px; }
+.sim-soundrow button { border: 1px solid var(--border); background: var(--bg); color: var(--text-2); border-radius: 8px; padding: 8px 10px; font-size: 11.5px; cursor: pointer; min-height: 36px; }
+.sim-soundrow button.is-active { border-color: var(--cyan); background: rgba(0, 213, 232, 0.1); color: var(--text); }
+.sim-wavebox { border: 1px solid var(--border); border-radius: 8px; background: var(--bg); padding: 6px; min-height: 64px; display: flex; align-items: center; justify-content: center; }
+.sim-wavebox svg { width: 100%; height: 56px; }
+
+/* ------------------------------------------------------ tactile sim */
+.sim-haptic { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+@media (max-width: 640px) { .sim-haptic { grid-template-columns: 1fr; } }
+.sim-hpad { position: relative; border: 1px solid var(--border); border-radius: 10px; background: radial-gradient(circle at 50% 45%, #141a26, var(--bg)); touch-action: none; cursor: crosshair; overflow: hidden; min-height: 210px; }
+.sim-hpad svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sim-hpad__hint { position: absolute; inset: auto 8px 8px; font-size: 10px; color: var(--text-3); text-align: center; pointer-events: none; }
+.sim-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.sim-chip { font-size: 10.5px; border: 1px solid rgba(85, 214, 165, 0.4); color: var(--green); background: rgba(85, 214, 165, 0.08); border-radius: 999px; padding: 2px 9px; }
+.sim-chip--pending { border-color: var(--border); color: var(--text-3); background: transparent; }
+
+/* ------------------------------------------------------ language sim */
+.sim-profiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px; }
+.sim-profile { border: 1px solid var(--border); background: var(--bg); border-radius: 9px; padding: 8px; text-align: left; cursor: pointer; color: var(--text-2); font-size: 11px; line-height: 1.45; }
+.sim-profile.is-active { border-color: var(--cyan); background: rgba(0, 213, 232, 0.08); color: var(--text); }
+.sim-profile strong { display: block; font-size: 11.5px; margin-bottom: 2px; color: var(--text); }
+.sim-taskbar { display: flex; flex-wrap: wrap; gap: 5px; }
+.sim-taskbar button { border: 1px solid var(--border); background: var(--bg); color: var(--text-2); border-radius: 7px; padding: 6px 9px; font-size: 11px; cursor: pointer; min-height: 30px; }
+.sim-taskbar button.is-active { border-color: var(--gold); color: var(--text); background: rgba(255, 209, 102, 0.08); }
+.sim-output { border: 1px dashed var(--border-strong); border-radius: 8px; padding: 8px 10px; background: var(--bg); font-size: 12.5px; line-height: 1.6; color: var(--text); min-height: 40px; }
+.sim-output em { color: var(--text-3); font-style: normal; font-size: 11px; display: block; margin-top: 3px; }
+.sim-matrix { width: 100%; border-collapse: collapse; font-size: 10.5px; }
+.sim-matrix th, .sim-matrix td { border: 1px solid var(--border); padding: 5px 6px; text-align: center; }
+.sim-matrix th:first-child, .sim-matrix td:first-child { text-align: left; }
+.sim-matrix .ok { color: var(--green); }
+.sim-matrix .bad { color: var(--warning); }
+
+/* -------------------------------------------------------- memory sim */
+.sim-studygrid { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.sim-studycard { width: 84px; border: 1px solid var(--border); border-radius: 9px; background: var(--bg); padding: 7px; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 10.5px; color: var(--text-2); transition: opacity 0.4s; }
+.sim-studycard.is-faded { opacity: 0.28; }
+.sim-studycard.is-recognized { border-color: var(--green); }
+.sim-shelf { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
+.sim-shelf__box { border: 1px solid var(--border); border-radius: 9px; padding: 8px; background: var(--bg); font-size: 11px; color: var(--text-2); }
+.sim-shelf__box strong { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--text-3); margin-bottom: 4px; }
+.sim-shelf__box.is-broken { border-color: rgba(245, 184, 75, 0.5); }
+.sim-digits { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; font: 18px var(--mono); }
+.sim-digits span { border: 1px solid var(--border); border-radius: 7px; padding: 5px 9px; background: var(--bg); }
+.sim-timeline { display: grid; gap: 6px; }
+.sim-timeline__row { display: grid; grid-template-columns: 130px 1fr; gap: 8px; align-items: center; font-size: 11px; color: var(--text-2); }
+.sim-timeline__bar { height: 14px; border-radius: 7px; background: rgba(255, 255, 255, 0.07); overflow: hidden; }
+.sim-timeline__fill { height: 100%; border-radius: 7px; background: linear-gradient(90deg, rgba(0, 213, 232, 0.65), rgba(85, 214, 165, 0.65)); transition: width 0.5s; }
+.sim-timeline__fill.is-low { background: linear-gradient(90deg, rgba(245, 184, 75, 0.75), rgba(240, 113, 120, 0.7)); }
+
+/* --------------------------------------------------- attention sim */
+.sim-scene { position: relative; border: 1px solid var(--border); border-radius: 10px; background: linear-gradient(180deg, #10151f, #0c1017); overflow: hidden; min-height: 240px; }
+.sim-scene svg { display: block; width: 100%; height: auto; }
+.sim-scene__legend { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 10.5px; color: var(--text-3); }
+.sim-checklist { display: flex; flex-wrap: wrap; gap: 5px; }
+.sim-checklist span { font-size: 10.5px; border: 1px solid var(--border); border-radius: 999px; padding: 2px 9px; color: var(--text-3); }
+.sim-checklist span.is-found { border-color: rgba(85, 214, 165, 0.5); color: var(--green); }
+.sim-extinction { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.sim-flash { border: 1px solid var(--border); border-radius: 9px; background: var(--bg); color: var(--text-2); font-size: 11px; padding: 8px; cursor: pointer; min-height: 40px; }
+.sim-flash.is-active { border-color: var(--cyan); color: var(--text); }
+.sim-bisect { position: relative; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); padding: 26px 14px; cursor: crosshair; user-select: none; }
+.sim-bisect__line { position: relative; height: 4px; background: linear-gradient(90deg, transparent, var(--text-2) 8%, var(--text-2) 92%, transparent); border-radius: 2px; }
+.sim-bisect__marker { position: absolute; top: -24px; bottom: -24px; width: 3px; background: var(--gold); transform: translateX(-50%); }
+.sim-bisect__marker.is-typical { background: var(--cyan); opacity: 0.7; }
+.sim-bisect__label { position: absolute; top: -22px; transform: translateX(-50%); font: 9px var(--mono); color: var(--text-3); white-space: nowrap; }
+
+/* --------------------------------------------------------- action sim */
+.sim-seq { display: grid; gap: 6px; }
+.sim-seq__item { display: flex; align-items: center; gap: 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); padding: 7px 9px; font-size: 11.5px; color: var(--text-2); cursor: pointer; text-align: left; }
+.sim-seq__item.is-picked { border-color: var(--cyan); color: var(--text); }
+.sim-seq__item.is-error { border-color: var(--error); background: rgba(240, 113, 120, 0.08); }
+.sim-seq__n { width: 18px; height: 18px; border-radius: 50%; background: rgba(255, 255, 255, 0.08); font: 10px var(--mono); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+/* ------------------------------------------------------ perception lab */
+.perception-lab {
+  position:absolute; top:0; right:0; bottom:0; width:min(580px, 100%); z-index:50;
+  background:var(--panel); border-left:1px solid var(--border-strong);
+  box-shadow:-26px 0 64px rgba(0,0,0,.5); display:flex; flex-direction:column;
+}
+.perception-lab__head { display:flex; align-items:flex-start; justify-content:space-between; gap:8px; padding:12px 14px; border-bottom:1px solid var(--border); flex-shrink:0; }
+.perception-lab__head h2 { font-size:17px; line-height:1.25; margin-top:2px; }
+.perception-lab__head-actions { display:flex; gap:5px; align-items:center; flex-shrink:0; }
+.perception-lab__tabs { display:flex; gap:3px; padding:7px 10px; border-bottom:1px solid var(--border); overflow-x:auto; flex-shrink:0; scrollbar-width:none; }
+.perception-lab__tabs::-webkit-scrollbar { display:none; }
+.perception-lab__tabs button { border:0; background:transparent; color:var(--text-2); font-size:11px; padding:7px 9px; border-radius:6px; cursor:pointer; white-space:nowrap; min-height:30px; }
+.perception-lab__tabs button:hover { color:var(--text); background:rgba(255,255,255,.05); }
+.perception-lab__tabs button.is-active { background:rgba(0,213,232,.1); color:var(--cyan); }
+.perception-lab__body { flex:1; min-height:0; overflow:auto; padding:14px; overscroll-behavior:contain; scrollbar-width:thin; }
+.perception-lab__body h3 { font-size:10px; text-transform:uppercase; letter-spacing:.09em; color:var(--text-3); margin:14px 0 5px; }
+.perception-lab__body p, .perception-lab__body li { font-size:12px; color:var(--text-2); line-height:1.65; }
+.perception-lab__body ul { padding-left:16px; }
+.perception-lab__foot { flex-shrink:0; padding:8px 12px; border-top:1px solid var(--border); font-size:10px; color:var(--text-3); background:rgba(0,0,0,.18); line-height:1.5; }
+.lab-lead { font-size:13.5px!important; color:var(--text)!important; line-height:1.6!important; }
+.lab-section { margin-top:14px; }
+.lab-structures { list-style:none; padding:0; margin:10px 0; display:grid; gap:8px; }
+.lab-structures li { border-bottom:1px dashed rgba(255,255,255,.07); padding-bottom:7px; }
+.lab-structures .linklike.is-active { color:var(--gold); }
+.lab-side { display:block; font:10px var(--mono); color:var(--text-3); margin-top:2px; }
+.lab-structures p { font-size:11.5px; margin:5px 0 0; }
+.perception-lab__pill {
+  position:absolute; top:10px; left:50%; transform:translateX(-50%); z-index:52;
+  display:flex; align-items:center; gap:4px; background:rgba(17,21,29,.95);
+  border:1px solid var(--border-strong); border-radius:999px; padding:4px 6px 4px 8px;
+  box-shadow:0 10px 26px rgba(0,0,0,.45); max-width:calc(100% - 20px);
+}
+.perception-lab__pill .btn { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+@media(max-width:899px) {
+  .perception-lab { position:absolute; inset:0; width:100%; border-left:0; z-index:60; }
+  .perception-lab__pill { top:auto; bottom:12px; }
+}

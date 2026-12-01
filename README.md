@@ -28,7 +28,7 @@ Open **Brain Anatomy** in the navigation or `?m=brain`. This module integrates f
 - **3 brainstem divisions** (midbrain, pons, medulla oblongata) and **13 cerebellar structures** (Diedrichsen `SUIT` lobules, vermis, dentate/interposed/fastigial deep nuclei, and cerebellar white matter)
 - **6 ventricular & choroid structures** (lateral, 3rd, and 4th ventricles + choroid plexus)
 - **31 white-matter pathways** (`aseg` corpus callosum subdivisions + `XTRACT` HCP probabilistic tracts with 3D centerline signal pulses)
-- **Co-registered 2.5 mm T1 MRI & `aseg` cross-section volume** (`fsaverage-volume.bin`), **6 dissection presets**, **13 neural circuits**, **4 guided 3D walkthroughs**, and an educational, non-diagnostic **Syndrome & Agnosia Explorer** (*Visual Agnosia* with *Apperceptive* & *Associative* subtypes, *Prosopagnosia*, *Auditory* & *Tactile Agnosia*, *Aphasia*, *Amnesia*, *Apraxia*, *Hemispatial Neglect*).
+- **Co-registered 2.5 mm T1 MRI & `aseg` cross-section volume** (`fsaverage-volume.bin`), **6 dissection presets**, **13 neural circuits**, **4 guided 3D walkthroughs**, and an educational, non-diagnostic **Syndrome & Agnosia Explorer** (*Visual Agnosia* with *Apperceptive* & *Associative* subtypes, *Prosopagnosia*, *Auditory* & *Tactile Agnosia*, *Aphasia*, *Amnesia*, *Apraxia*, *Hemispatial Neglect*). From any disorder, the **Perception Lab** (*Experience the Perception*) opens condition-specific **interactive demonstrations** — sharp-face identity matching for *Prosopagnosia*, contour-grouping vs. meaning-access tasks for *Apperceptive*/*Associative Visual Agnosia*, synthesised hearing-vs-recognition stages for *Auditory Agnosia*, fingertip haptic exploration for *Tactile Agnosia*, three language profiles for *Aphasia*, encoding/decay trials for *Amnesia*, attention scans for *Hemispatial Neglect*, and action-program sequencing for *Apraxia* — each with a seven-point scientific guide, references and limitations, all wired to highlight the same 3D structures. The brain viewer also expands to a **full-screen immersive mode** (browser Fullscreen API with a guaranteed fallback layout) that reuses the live scene, keeps every selection and camera state, and offers floating search, layers, opacity, camera and cross-section controls.
 
 **Scope & scientific honesty:** Population-average educational model, never for clinical diagnosis. Peripheral cranial nerves (except optic chiasm), cerebral vasculature, meninges, claustrum, cerebral aqueduct lumen, and microscopic cytoarchitectonic Brodmann boundaries are not separately segmented and are documented transparently via in-app resolution notes.
 
@@ -209,7 +209,7 @@ src/
 
 **Commands and results (last run).**
 - `npm run typecheck` → exit 0
-- `npm test` → 6 files, **109 passed**
+- `npm test` → 9 files, **281 passed**
 - `npm run build` → built successfully
 
 **Known limitations.**
