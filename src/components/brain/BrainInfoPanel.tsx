@@ -4,6 +4,7 @@ import { sourceById } from '../../data/brain/sources';
 import { networks } from '../../data/brain/networks';
 import { disorders } from '../../data/brain/disorders';
 import { useBrainStore } from '../../services/brain/brainSelectionService';
+import { usePerceptionLabStore } from './simulations/labStore';
 import type { BrowserTab } from './BrainSidebar';
 
 export function BrainInfoPanel({ onOpenTab }: { onOpenTab?: (tab: BrowserTab) => void }) {
@@ -300,6 +301,20 @@ export function BrainInfoPanel({ onOpenTab }: { onOpenTab?: (tab: BrowserTab) =>
                 }}
               >
                 {d.name}
+              </button>
+            ))}
+            {relatedDisorders.map(d => (
+              <button
+                className="btn btn--small"
+                key={`${d.id}-experience`}
+                data-testid={`experience-from-info-${d.id}`}
+                title="Open the interactive perception demonstration"
+                onClick={() => {
+                  state.exploreDisorder(d.id);
+                  usePerceptionLabStore.getState().open(d.id);
+                }}
+              >
+                <Sparkles size={12} /> Experience {d.name.replace(/ \(.*\)$/, '')}
               </button>
             ))}
           </div>

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Bookmark, Crosshair, Eye, EyeOff, Play, Search, Sparkles, Trash2 } from 'lucide-react';
+import { Bookmark, Crosshair, Eye, EyeOff, FlaskConical, Play, Search, Sparkles, Trash2 } from 'lucide-react';
 import {
   corticalPresets,
   corticalStructures,
@@ -15,6 +15,7 @@ import { disorderById, disorders } from '../../data/brain/disorders';
 import { guidedTours } from '../../data/brain/tours';
 import { sourceById } from '../../data/brain/sources';
 import { structureAppearance, useBrainStore } from '../../services/brain/brainSelectionService';
+import { usePerceptionLabStore } from './simulations/labStore';
 import type { BrainLayerId, RelationshipKind } from '../../types/brain';
 
 export type BrowserTab = 'anatomy' | 'layers' | 'networks' | 'disorders';
@@ -615,6 +616,17 @@ export function BrainSidebar({ tab, setTab }: { tab: BrowserTab; setTab(tab: Bro
                       onClick={() => state.exploreDisorder(d.id, state.compareDisorderId)}
                     >
                       <Sparkles size={12} /> Explore in 3D ({d.affectedStructureIds.length})
+                    </button>
+                    <button
+                      className="btn btn--small btn--ghost"
+                      onClick={() => {
+                        state.exploreDisorder(d.id, state.compareDisorderId);
+                        usePerceptionLabStore.getState().open(d.id);
+                      }}
+                      data-testid={`experience-${d.id}`}
+                      title="Open the interactive perception demonstration for this condition"
+                    >
+                      <FlaskConical size={12} /> Experience the perception
                     </button>
                     {isActive && (
                       <button className="btn btn--small btn--ghost" onClick={() => state.exploreDisorder(null)}>
