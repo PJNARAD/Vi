@@ -505,3 +505,36 @@ test('discovery search and profile-to-atlas link work on a small screen', async 
   await expect(page.getByLabel('AFFECTED PROFILE')).toHaveValue('fluent');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
+
+test('neuron explorer links controls, trace, playback and atlas on desktop and mobile', async ({ page }) => {
+  await page.goto('/?m=neuron&excitation=1&inhibition=0');
+  await expect(page.getByRole('heading', { name: 'Neuron & Synapse Explorer', level: 1 })).toBeVisible();
+  await expect(page.getByTestId('neuron-spikes')).toHaveText('0');
+  await page.getByTestId('neuron-excitation').fill('3');
+  await expect.poll(async () => Number(await page.getByTestId('neuron-spikes').textContent())).toBeGreaterThan(0);
+  await page.getByRole('button', { name: 'Explore Synapse' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByText('At a chemical synapse', { exact: false })).toBeVisible();
+  await page.getByRole('button', { name: 'Play simulation' }).click();
+  await expect.poll(async () => Number(await page.getByRole('slider', { name: 'Simulation time in milliseconds' }).inputValue())).toBeGreaterThan(1);
+  await page.getByRole('button', { name: 'Pause simulation' }).click();
+  await page.screenshot({ path: 'test-results/neuron-desktop.png' });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.getByTestId('neuron-explorer')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await expect(page.getByTestId('neuron-inhibition')).toBeVisible();
+  await page.getByTestId('neuron-inhibition').fill('3');
+  await expect(page.getByTestId('neuron-spikes')).toHaveText('0');
+  await page.screenshot({ path: 'test-results/neuron-mobile.png' });
+  await page.getByRole('button', { name: /Explore the brain atlas/ }).click();
+  await expect(page).toHaveURL(/m=brain/);
+});
+
+test('neuron guided experiment opens with its subthreshold setup', async ({ page }) => {
+  await page.goto('/?m=learn');
+  await page.getByTestId('guided-neuron-threshold').getByRole('button', { name: 'Start', exact: true }).click();
+  await expect(page).toHaveURL(/m=neuron/);
+  await expect(page.getByTestId('neuron-excitation')).toHaveValue('1');
+  await expect(page.getByTestId('neuron-spikes')).toHaveText('0');
+  await expect(page.getByRole('heading', { name: 'Cross the firing threshold' })).toBeVisible();
+});

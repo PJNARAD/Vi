@@ -1,6 +1,6 @@
 # Vi
 
-**Vi — an interactive 3D visualization engine.** Seven live mathematical explorers (waveforms & complex numbers, polynomial roots, planetary reference frames, Taylor/Fourier series, surfaces, vector fields, parametric geometry), a **Human Brain Explorer** (149 co-registered cortical, subcortical, brainstem, cerebellar, ventricular and white-matter pathway structures), guided experiments and a rendering-diagnostics page. In the math modules, moving a slider updates the computed geometry, equation and measured values together. The brain module uses licensed open neuroanatomical MRI and probabilistic tractography atlases.
+**Vi — an interactive 3D visualization engine.** Seven live mathematical explorers (waveforms & complex numbers, polynomial roots, planetary reference frames, Taylor/Fourier series, surfaces, vector fields, parametric geometry), a **Neuron & Synapse Explorer**, a **Human Brain Explorer** (149 co-registered cortical, subcortical, brainstem, cerebellar, ventricular and white-matter pathway structures), guided experiments and a rendering-diagnostics page. In the math modules, moving a slider updates the computed geometry, equation and measured values together. The brain module uses licensed open neuroanatomical MRI and probabilistic tractography atlases.
 
 Built with React 19, TypeScript (strict), Vite, three.js r187 (WebGPURenderer with WebGL2 fallback) through @react-three/fiber, zustand, KaTeX and mathjs. There is no backend, no accounts and no analytics.
 
@@ -35,6 +35,12 @@ Open **Brain Anatomy** in the navigation or `?m=brain`. This module integrates f
 - [Architecture, reusable `brainViewer` API, verification and limitations](docs/brain-explorer.md)
 - [Asset provenance, registration transforms and license notices](public/brain/README.md)
 - `npm run test:brain:browser` runs the real Chromium/WebGL2 regression suite against a running `npm run dev` server.
+
+## Neuron & Synapse Explorer
+
+Open **Neuron & Synapse** or `?m=neuron`. An interactive SVG schematic links dendrites, cell body, axon and a chemical synapse to a live membrane-voltage plot. Adjust excitatory and inhibitory current equivalents and the downstream response scale; play, pause or scrub the 120 ms simulation. Controls recompute the whole run, and the CSV export contains sampled voltages, input and threshold events. Three guided experiments explore threshold, inhibition and response strength. Shareable URLs retain the input settings.
+
+The presynaptic model is a single-compartment **leaky integrate-and-fire** system, with Vrest = −65 mV, threshold = −50 mV, resistance 10 MΩ, membrane time constant 20 ms and a 3 ms absolute refractory reset. A constant net current is applied from 10 to 90 ms. A threshold event is followed by a fixed 5 ms illustrative propagation delay and a phenomenological excitatory postsynaptic exponential response (8 ms time constant). Gold dots mark threshold crossings: the model does **not** simulate the full action-potential waveform, ion channels, detailed synapses or spatial dendrites. Values are illustrative and are not recordings or diagnostic tools.
 
 ## Mathematical explorers
 
