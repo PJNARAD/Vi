@@ -8,7 +8,8 @@ import { sourceById } from '../../data/brain/sources';
 import { useBrainStore } from '../../services/brain/brainSelectionService';
 import { usePerceptionLabStore } from './simulations/labStore';
 import { simulationComponent } from './simulations/registry';
-import { HumanVisualization } from './simulations/HumanVisualization';
+import { HumanVisualization, type View } from './simulations/HumanVisualization';
+import type { DiagramPart } from './simulations/pathwayLinks';
 import { GuideGrid, ProcessingPipeline, SimNote } from './simulations/shared';
 import './simulations/simulations.css';
 
@@ -46,13 +47,17 @@ function LabPanel({ disorderId, tab, setTab }: { disorderId: string; tab: LabTab
   const sim = useMemo(() => simulationForDisorderId(disorderId), [disorderId]);
   const record = (subtypeId && disorderById[subtypeId]) || root;
   const [modeId, setModeId] = useState(sim?.modes[0].id ?? 'normal');
+  const [preferredMode, setPreferredMode] = useState(sim?.modes[1]?.id ?? 'normal');
+  const updateMode = (id: string) => { setModeId(id); if (id !== sim?.modes[0].id) setPreferredMode(id); };
+  const [view, setView] = useState<View>('normal');
+  const [selectedPart, setSelectedPart] = useState<DiagramPart>('brain');
 
   // Keep the 3D highlight and the lab's subtype selection in step when the user
   // switches subtypes inside the lab (without disturbing other brain state).
   useEffect(() => {
     if (!subtypeId) return;
     const matchingMode = sim?.modes.find(m => m.id === subtypeId || m.id === subtypeId.split('-')[0]);
-    if (matchingMode) setModeId(matchingMode.id);
+    if (matchingMode) { setModeId(matchingMode.id); if (matchingMode.id !== sim?.modes[0].id) setPreferredMode(matchingMode.id); }
     if (useBrainStore.getState().activeDisorderId !== subtypeId) {
       useBrainStore.getState().exploreDisorder(subtypeId, useBrainStore.getState().compareDisorderId);
     }
@@ -187,7 +192,7 @@ function LabPanel({ disorderId, tab, setTab }: { disorderId: string; tab: LabTab
 
         {tab === 'experience' && sim && (
           <>
-            <HumanVisualization sim={sim} modeId={modeId} setMode={setModeId} />
+            <HumanVisualization sim={sim} modeId={modeId} setMode={updateMode} preferredMode={preferredMode} view={view} setView={setView} selected={selectedPart} setSelected={setSelectedPart} />
             <div className="hv-exercise" id="lab-interactive-exercise">
             <div className="hv-exercise__heading"><span>CONTINUE EXPLORING / 02</span><h2>Try the interactive exercise.</h2><p>Explore this pathway through a hands-on demonstration.</p></div>
             <ProcessingPipeline steps={sim.processingSteps} affected={affectedMode} mode={modeId} />
@@ -198,7 +203,7 @@ function LabPanel({ disorderId, tab, setTab }: { disorderId: string; tab: LabTab
 
             {(() => {
               const Component = simulationComponent(sim.kind);
-              return <Component sim={sim} modeId={modeId} setMode={setModeId} />;
+              return <Component sim={sim} modeId={modeId} setMode={updateMode} />;
             })()}
 
             <section className="lab-section">

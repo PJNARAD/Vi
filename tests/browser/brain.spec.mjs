@@ -478,3 +478,30 @@ test('immersive mode adapts to mobile with bottom-sheet panels', async ({ page }
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
 
+
+test('discovery search and profile-to-atlas link work on a small screen', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/?m=overview');
+  await page.getByRole('button', { name: 'Search Vi' }).click();
+  const search = page.getByRole('dialog', { name: 'Search the library' });
+  const input = search.getByRole('textbox');
+  await expect(input).toBeFocused();
+  await input.fill('aphasia');
+  await search.getByRole('button', { name: /Condition: Aphasia/ }).click();
+  const lab = page.getByTestId('perception-lab');
+  await expect(lab).toBeVisible();
+  await lab.getByRole('button', { name: 'Experience', exact: true }).click();
+  await page.getByLabel('AFFECTED PROFILE').selectOption('fluent');
+  await page.getByRole('button', { name: 'Compare', exact: true }).click();
+  await expect(page.getByText('PROFILE: FLUENT', { exact: false })).toBeVisible();
+  await page.getByRole('button', { name: /02 \/ PROCESSING/ }).click();
+  await page.getByRole('button', { name: 'View selected stage in 3D' }).click();
+  await expect(page.getByTestId('perception-lab-pill')).toBeVisible();
+  const ids = await page.evaluate(async () => (await import('/src/services/brain/brainSelectionService.ts')).useBrainStore.getState().highlighted);
+  expect(ids).toContain('ctx-lh-middletemporal');
+  await page.getByTestId('lab-restore').click();
+  await expect(page.getByRole('button', { name: 'Compare', pressed: true })).toBeVisible();
+  await expect(page.getByLabel('AFFECTED PROFILE')).toHaveValue('fluent');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});

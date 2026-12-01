@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { useMediaQuery } from '../hooks/useMediaQuery';
 
 export type RendererPreference = 'auto' | 'webgpu' | 'webgl';
 export type QualityMode = 'auto' | 'high' | 'medium' | 'low';
@@ -62,7 +63,8 @@ export function prefersReducedMotion(): boolean {
 
 export function useReducedMotion(): boolean {
   const m = useSettingsStore((s) => s.motion);
-  return m === 'reduce' || (m === 'system' && systemReduced());
+  const systemPrefersReduced = useMediaQuery('(prefers-reduced-motion: reduce)');
+  return m === 'reduce' || (m === 'system' && systemPrefersReduced);
 }
 
 export function qualityProfile(q: QualityMode) {

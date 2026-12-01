@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { Onboarding } from '../components/discovery/Onboarding';
 import { ArrowRight, BookOpen, Brain, Cpu, MousePointer2, Share2 } from 'lucide-react';
 import { MODULES, NAV_ORDER } from '../app/modules';
 import { type ModuleId, useRoute } from '../app/routes';
@@ -204,6 +205,7 @@ export default function Overview() {
           <HeroArt />
         </div>
 
+        <Onboarding />
         <h2>Explorers</h2>
         <div className="cards">
           {explorers.map((id) => {

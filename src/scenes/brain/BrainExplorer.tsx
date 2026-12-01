@@ -192,6 +192,7 @@ export default function BrainExplorer() {
               <p>{currentStep.narration}</p>
             </div>
           )}
+          <p className="sr-only">Three-dimensional brain atlas. Use the anatomy browser to select structures and the toolbar to change the view.</p>
           <div className="brain-canvas">
             <BrainCanvas onIntersections={setIntersections} />
           </div>
