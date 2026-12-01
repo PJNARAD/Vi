@@ -6,6 +6,7 @@ import { disorders } from '../../data/brain/disorders';
 import { useBrainStore } from '../../services/brain/brainSelectionService';
 import { usePerceptionLabStore } from './simulations/labStore';
 import type { BrowserTab } from './BrainSidebar';
+import { RelatedConcepts } from '../discovery/RelatedConcepts';
 
 export function BrainInfoPanel({ onOpenTab }: { onOpenTab?: (tab: BrowserTab) => void }) {
   const state = useBrainStore();
@@ -47,6 +48,7 @@ export function BrainInfoPanel({ onOpenTab }: { onOpenTab?: (tab: BrowserTab) =>
           <li>Switch cutaway slices between 3D surfaces, T1 MRI &amp; segmentation.</li>
           <li>Explore agnosia, aphasia, amnesia, apraxia &amp; neglect in Disorders.</li>
         </ul>
+        <RelatedConcepts module="brain" />
         <div className="callout callout--warn">
           Educational neuroscience instrument only. Never use for medical diagnosis or clinical decision-making.
         </div>
@@ -332,6 +334,7 @@ export function BrainInfoPanel({ onOpenTab }: { onOpenTab?: (tab: BrowserTab) =>
         </div>
       </section>
 
+      <RelatedConcepts module="brain" />
       <div className="callout">
         Atlas structures represent population-average anatomy rather than sharp single-subject functional boundaries. Complex cognition and
         perception depend on distributed, interacting cortical–subcortical networks.

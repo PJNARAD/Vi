@@ -1,5 +1,5 @@
-import { Component, type ReactNode, Suspense, useEffect, useState } from 'react';
-import { AlertTriangle, Camera, Download, Link2, Loader2, Menu, RotateCcw, X } from 'lucide-react';
+import { Component, type ReactNode, Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
+import { AlertTriangle, Camera, Download, Link2, Loader2, Menu, RotateCcw, Search, X } from 'lucide-react';
 import { MODULES, NAV_ORDER } from './modules';
 import { useRoute } from './routes';
 import { applyUrl, buildShareUrl, useUrlSync } from './urlState';
@@ -8,7 +8,11 @@ import { useRuntimeStore, toast } from '../store/useRuntimeStore';
 import { captureScreenshot } from '../scenes/shared/capture';
 import { copyText, downloadBlob, downloadCsv } from '../utils/clipboard';
 import { useMediaQuery } from '../hooks/useMediaQuery';
+import { useDialogFocus } from '../hooks/useDialogFocus';
+import { useReducedMotion } from '../store/useSettingsStore';
 import { runCapabilityCheck } from '../scenes/shared/renderer';
+
+const GlobalSearch = lazy(() => import('../components/discovery/GlobalSearch'));
 
 class PageBoundary extends Component<{ children: ReactNode; name: string }, { error: Error | null }> {
   state = { error: null as Error | null };
@@ -104,7 +108,7 @@ function Brand() {
   );
 }
 
-function TopBar({ onMenu }: { onMenu: () => void }) {
+function TopBar({ onMenu, onSearch }: { onMenu: () => void; onSearch: () => void }) {
   const module = useRoute((s) => s.module);
   const actions = useModuleActions();
   const entry = MODULES[module];
@@ -119,7 +123,8 @@ function TopBar({ onMenu }: { onMenu: () => void }) {
         <span className="topbar__module">{entry.title}</span>
       </div>
       <div className="topbar__actions">
-        <button className="btn btn--ghost btn--small" onClick={() => copyText(buildShareUrl(), 'Shareable link copied')} title="Copy a link to this exact scene" data-testid="share">
+        <button className="btn btn--ghost btn--small" onClick={onSearch} aria-label="Search Vi" title="Search Vi"><Search size={15} aria-hidden /> <span className="hide-sm">Search</span></button>
+        <button className="btn btn--ghost btn--small" onClick={() => copyText(buildShareUrl(), 'Shareable link copied')} aria-label="Share scene" title="Copy a link to this exact scene" data-testid="share">
           <Link2 size={14} aria-hidden /> <span className="hide-sm">Share</span>
         </button>
         {isExplorer && (
@@ -140,12 +145,13 @@ function TopBar({ onMenu }: { onMenu: () => void }) {
                   setBusy(false);
                 }
               }}
+              aria-label="Save screenshot"
               title="Save a PNG of the 3D viewport"
             >
               <Camera size={14} aria-hidden /> <span className="hide-sm">Screenshot</span>
             </button>
             {actions.exportCsv && (
-              <button className="btn btn--ghost btn--small" onClick={() => actions.exportCsv && downloadCsv(actions.exportCsv())} title="Download the sampled data as CSV" data-testid="export-csv">
+              <button className="btn btn--ghost btn--small" onClick={() => actions.exportCsv && downloadCsv(actions.exportCsv())} aria-label="Download CSV" title="Download the sampled data as CSV" data-testid="export-csv">
                 <Download size={14} aria-hidden /> <span className="hide-sm">CSV</span>
               </button>
             )}
@@ -157,6 +163,7 @@ function TopBar({ onMenu }: { onMenu: () => void }) {
                   actions.reset?.();
                   toast('Scene reset to its documented defaults', 'info');
                 }}
+                aria-label="Reset explorer"
                 title="Reset this explorer to its defaults"
               >
                 <RotateCcw size={14} aria-hidden /> <span className="hide-sm">Reset</span>
@@ -188,7 +195,14 @@ function Toasts() {
 
 export function App() {
   const module = useRoute((s) => s.module);
+  const nav = useRoute((s) => s.nav);
   const [drawer, setDrawer] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const drawerRef = useRef<HTMLDivElement>(null);
+  const closeDrawer = useCallback(() => setDrawer(false), []);
+  useDialogFocus(drawerRef, closeDrawer, drawer);
+  const reducedMotion = useReducedMotion();
+  const closeSearch = useCallback(() => setSearchOpen(false), []);
   const isMobile = useMediaQuery('(max-width: 899px)');
   const collapsed = useMediaQuery('(max-width: 1279px)');
   useUrlSync();
@@ -204,7 +218,7 @@ export function App() {
   }, [isMobile]);
   const Page = MODULES[module].component;
   return (
-    <div className={`app ${collapsed && !isMobile ? 'app--collapsed' : ''}`}>
+    <div className={`app ${collapsed && !isMobile ? 'app--collapsed' : ''} ${reducedMotion ? 'app--reduced-motion' : ''}`}>
       <a className="skip-link" href="#main">
         Skip to content
       </a>
@@ -215,12 +229,12 @@ export function App() {
         </aside>
       )}
       {isMobile && drawer && (
-        <div className="drawer" role="dialog" aria-modal="true" aria-label="Navigation">
+        <div className="drawer">
           <div className="drawer__backdrop" onClick={() => setDrawer(false)} />
-          <div className="drawer__panel">
+          <div className="drawer__panel" ref={drawerRef} role="dialog" aria-modal="true" aria-label="Navigation">
             <div className="drawer__head">
               <Brand />
-              <button className="icon-btn" onClick={() => setDrawer(false)} aria-label="Close navigation">
+              <button data-initial-focus className="icon-btn" onClick={closeDrawer} aria-label="Close navigation">
                 <X size={18} aria-hidden />
               </button>
             </div>
@@ -229,9 +243,9 @@ export function App() {
         </div>
       )}
       <div className="app__main">
-        <TopBar onMenu={() => setDrawer(true)} />
-        <main id="main" className="app__content">
-          <PageBoundary key={module} name={MODULES[module].title}>
+        <TopBar onMenu={() => setDrawer(true)} onSearch={() => setSearchOpen(true)} />
+        <main id="main" className="app__content" tabIndex={-1}>
+          <PageBoundary key={`${module}-${nav}`} name={MODULES[module].title}>
             <Suspense
               fallback={
                 <div className="page page--loading" role="status">
@@ -244,6 +258,7 @@ export function App() {
           </PageBoundary>
         </main>
       </div>
+      {searchOpen && <Suspense fallback={<div className="global-search" role="status">Loading search…</div>}><GlobalSearch close={closeSearch} /></Suspense>}
       <Toasts />
     </div>
   );

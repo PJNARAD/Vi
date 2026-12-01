@@ -1,13 +1,17 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { ArrowDown, ArrowRight, AudioLines, Brain, Eye, Hand, Lightbulb, MessageCircle, MoveUpRight, ScanFace, Shapes } from 'lucide-react';
 import type { DisorderSimulation, SimulationKind } from '../../../data/brain/simulations';
 import { simulations } from '../../../data/brain/simulations';
 import { disorderById } from '../../../data/brain/disorders';
 import { usePerceptionLabStore } from './labStore';
+import { useBrainStore } from '../../../services/brain/brainSelectionService';
+import { pathwayLink, type DiagramPart } from './pathwayLinks';
+import { structureById } from '../../../data/brain/structures';
+import { useReducedMotion } from '../../../store/useSettingsStore';
 import './human-visualization.css';
 
-type View = 'normal' | 'affected' | 'compare';
-type Part = 'input' | 'brain' | 'output';
+export type View = 'normal' | 'affected' | 'compare';
+type Part = DiagramPart;
 interface DiagramConfig {
   eyebrow: string; input: string; inputDetail: string; region: string; process: string;
   normal: string; affected: string; affectedDetail: string; output: string;
@@ -25,10 +29,10 @@ const CONFIG: Record<SimulationKind, DiagramConfig> = {
   'action-planning': { eyebrow: 'ACTION PLANNING', input: 'An action goal', inputDetail: 'A person understands the goal and prepares to use a tool.', region: 'Left frontoparietal praxis network', process: 'Action goal → movement plan', normal: 'A learned action is planned and carried out.', affected: 'The intended action may be sequenced incorrectly.', affectedDetail: 'Frontoparietal praxis networks help select and organize learned movements; difficulty is not simply weakness.', output: 'Action', icon: MoveUpRight, point: 'hand' },
 };
 
-function HumanFigure({ config, kind, affected, selected, onSelect, modeId }: { config: DiagramConfig; kind: SimulationKind; affected: boolean; selected: Part; onSelect: (part: Part) => void; modeId: string }) {
+function HumanFigure({ config, kind, affected, selected, onSelect, modeId, affectedStage }: { config: DiagramConfig; kind: SimulationKind; affected: boolean; selected: Part; onSelect: (part: Part) => void; modeId: string; affectedStage: string }) {
   const points = { eye: [200, 82], ear: [226, 91], hand: [267, 245], head: [195, 54] };
   const [x, y] = points[config.point];
-  const activate = (part: Part) => ({ role: 'button' as const, tabIndex: 0, 'aria-label': `Explore ${part === 'brain' ? config.region : part === 'input' ? config.input : config.output}`, onClick: () => onSelect(part), onKeyDown: (e: React.KeyboardEvent<SVGGElement>) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onSelect(part); } } });
+  const activate = (part: Part) => ({ role: 'button' as const, tabIndex: 0, 'aria-pressed': selected === part, 'aria-label': `Explore ${part === 'brain' ? config.region : part === 'input' ? config.input : config.output}`, onClick: () => onSelect(part), onKeyDown: (e: React.KeyboardEvent<SVGGElement>) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onSelect(part); } } });
   const isLanguage = kind === 'language';
   const isMemory = kind === 'memory';
   const outputAffected = affected && (isLanguage ? modeId === 'nonfluent' : !isMemory);
@@ -77,15 +81,15 @@ function HumanFigure({ config, kind, affected, selected, onSelect, modeId }: { c
         <div className="hv-visual-label hv-visual-label--brain"><span>PROCESSING NETWORK</span><strong>{config.region}</strong></div>
         <div className="hv-visual-label hv-visual-label--input"><span>INPUT</span><strong>{config.input}</strong></div>
       </div>
-      <div className="hv-outcome"><span>OBSERVED OUTCOME <ArrowRight size={12}/></span><p>{outcome}</p></div>
+      <div className="hv-outcome" aria-live="polite"><span>{affected && (kind === 'language' || kind === 'object-recognition') ? `PROFILE: ${modeId.toUpperCase()} · ` : ''}OBSERVED OUTCOME <ArrowRight size={12}/></span><p>{outcome}</p>{affected && <small>Stage that may be affected: {affectedStage}</small>}</div>
     </article>
   );
 }
 
-export function HumanVisualization({ sim, modeId, setMode }: { sim: DisorderSimulation; modeId: string; setMode: (id: string) => void }) {
-  const [view, setView] = useState<View>('normal');
-  const [selected, setSelected] = useState<Part>('brain');
+export function HumanVisualization({ sim, modeId, setMode, preferredMode, view, setView, selected, setSelected }: { sim: DisorderSimulation; modeId: string; setMode: (id: string) => void; preferredMode: string; view: View; setView: (view: View) => void; selected: Part; setSelected: (part: Part) => void }) {
+  const hasSelectedAtlas = useRef(false);
   const config = CONFIG[sim.kind];
+  const reducedMotion = useReducedMotion();
   const Icon = config.icon;
   const affectedMode = modeId !== sim.modes[0].id;
   useEffect(() => { if (modeId === sim.modes[0].id) setView('normal'); }, [modeId, sim]);
@@ -94,12 +98,19 @@ export function HumanVisualization({ sim, modeId, setMode }: { sim: DisorderSimu
   const chooseView = (next: View) => {
     setView(next);
     if (next === 'normal') setMode(sim.modes[0].id);
-    else if (!affectedMode) setMode(sim.modes[1].id);
+    else if (!affectedMode) setMode(preferredMode);
   };
   const profileDetail = sim.kind === 'language' && affectedMode ? sim.modes.find(mode => mode.id === modeId)?.description : sim.kind === 'object-recognition' && modeId === 'apperceptive' ? sim.modes.find(mode => mode.id === modeId)?.description : undefined;
-  const details = selected === 'input' ? { title: config.input, text: config.inputDetail } : selected === 'brain' ? { title: config.region, text: displayedView === 'normal' ? `${config.process}. The network links incoming information to an appropriate response.` : (profileDetail ?? config.affectedDetail) } : { title: config.output, text: displayedView === 'normal' ? config.normal : config.affected };
+  const link = pathwayLink(sim.kind, selected, modeId);
+  const affectedStage = sim.processingSteps.filter(step => step.affectedModes ? step.affectedModes.includes(modeId) : step.affected).map(step => step.label).join(' · ') || 'distributed processing';
+  const highlightStage = (part: Part) => { const target = pathwayLink(sim.kind, part, modeId); useBrainStore.getState().highlightNetwork(target.ids); if (target.node.structureIds.some(id => structureById[id]?.systemId !== 'cortex')) useBrainStore.getState().setCorticalPeel(0.28); };
+  useEffect(() => { if (hasSelectedAtlas.current) highlightStage(selected); }, [sim.kind, selected, modeId]);
+  const selectPart = (part: Part) => { hasSelectedAtlas.current = true; setSelected(part); highlightStage(part); };
+  const showStageInBrain = () => { highlightStage(selected); usePerceptionLabStore.getState().minimize(); };
+  const affectedOutcome = sim.kind === 'language' && affectedMode ? (modeId === 'fluent' ? 'Comprehension may be difficult; speech can remain fluent.' : modeId === 'conduction' ? 'Comprehension can be preserved, while repetition is difficult.' : 'Comprehension can be relatively preserved; speech may be effortful.') : sim.kind === 'object-recognition' && modeId === 'apperceptive' ? 'Visual features are present, but assembling the whole shape may be difficult.' : config.affected;
+  const details = selected === 'input' ? { title: config.input, text: config.inputDetail } : selected === 'brain' ? { title: config.region, text: displayedView === 'normal' ? `${config.process}. The network links incoming information to an appropriate response.` : (profileDetail ?? config.affectedDetail) } : { title: config.output, text: displayedView === 'normal' ? config.normal : affectedOutcome };
   return (
-    <div className="hv" data-testid="human-visualization">
+    <div className={`hv ${reducedMotion ? 'hv--reduced-motion' : ''}`} data-testid="human-visualization">
       <div className="hv-intro">
         <div><div className="hv-kicker"><span /> THE PERCEPTION LAB <b>/</b> INTERACTIVE STUDY</div><h1>Perception, <em>reimagined.</em></h1><p>Explore how the brain turns information into experience.</p></div>
         <div className="hv-selector"><label htmlFor="hv-disorder">EXPLORE A CONDITION</label><select id="hv-disorder" value={sim.disorderId} onChange={e => { usePerceptionLabStore.getState().open(e.target.value); }} >{simulations.map(s => <option key={s.id} value={s.disorderId}>{disorderById[s.disorderId]?.name.split(' (')[0]}</option>)}</select></div>
@@ -108,12 +119,13 @@ export function HumanVisualization({ sim, modeId, setMode }: { sim: DisorderSimu
       <div className="hv-stage">
         <div className="hv-stage__meta"><span><Icon size={15}/> {config.input.toUpperCase()}</span><span>SELECT A HIGHLIGHTED POINT TO EXPLORE <span className="hv-meta-plus">＋</span></span></div>
         <div className={`hv-figures ${displayedView === 'compare' ? 'hv-figures--compare' : ''}`}>
-          {displayedView !== 'affected' && <HumanFigure config={config} kind={sim.kind} affected={false} selected={selected} onSelect={setSelected} modeId={modeId} />}
-          {displayedView !== 'normal' && <HumanFigure config={config} kind={sim.kind} affected selected={selected} onSelect={setSelected} modeId={modeId} />}
+          {displayedView !== 'affected' && <HumanFigure config={config} kind={sim.kind} affected={false} selected={selected} onSelect={selectPart} modeId={modeId} affectedStage={affectedStage} />}
+          {displayedView !== 'normal' && <HumanFigure config={config} kind={sim.kind} affected selected={selected} onSelect={selectPart} modeId={modeId} affectedStage={affectedStage} />}
         </div>
         <div className="hv-controls" role="group" aria-label="Visualization mode">{(['normal', 'affected', 'compare'] as View[]).map(v => <button key={v} type="button" className={displayedView === v ? 'is-active' : ''} aria-pressed={displayedView === v} onClick={() => chooseView(v)}>{v === 'compare' && <span aria-hidden="true" className="hv-compare-icon">◫</span>}{v[0].toUpperCase() + v.slice(1)}</button>)}</div>
       </div>
-      <div className="hv-bottom"><div className="hv-journey"><span className="hv-section-label">THE PATHWAY</span><div><button className={selected === 'input' ? 'is-selected' : ''} onClick={() => setSelected('input')}><Icon size={16}/><span><small>01 / INPUT</small>{config.input}</span></button><ArrowRight size={15}/><button className={selected === 'brain' ? 'is-selected' : ''} onClick={() => setSelected('brain')}><Brain size={16}/><span><small>02 / PROCESSING</small>{config.process}</span></button><ArrowRight size={15}/><button className={selected === 'output' ? 'is-selected' : ''} onClick={() => setSelected('output')}><span className="hv-output-icon">◎</span><span><small>03 / OUTPUT</small>{config.output}</span></button></div></div><div className="hv-insight" aria-live="polite"><span className="hv-section-label">SELECTED POINT <span>✳</span></span><h3>{details.title}</h3><p>{details.text}</p></div></div>
+      {sim.modes.length > 2 && <div className="hv-profile"><label htmlFor="hv-profile">AFFECTED PROFILE</label><select id="hv-profile" value={affectedMode ? modeId : ''} onChange={e => setMode(e.target.value)}><option value="" disabled>Select a profile</option>{sim.modes.slice(1).map(mode => <option key={mode.id} value={mode.id}>{mode.label}</option>)}</select><span>{affectedMode ? 'Shown in affected view' : 'Select a profile to view an affected presentation'}</span></div>}
+      <div className="hv-bottom"><div className="hv-journey"><span className="hv-section-label">THE PATHWAY</span><div><button className={selected === 'input' ? 'is-selected' : ''} aria-pressed={selected === 'input'} onClick={() => selectPart('input')}><Icon size={16}/><span><small>01 / INPUT</small>{config.input}</span></button><ArrowRight size={15}/><button className={selected === 'brain' ? 'is-selected' : ''} aria-pressed={selected === 'brain'} onClick={() => selectPart('brain')}><Brain size={16}/><span><small>02 / PROCESSING</small>{config.process}</span></button><ArrowRight size={15}/><button className={selected === 'output' ? 'is-selected' : ''} aria-pressed={selected === 'output'} onClick={() => selectPart('output')}><span className="hv-output-icon">◎</span><span><small>03 / OUTPUT</small>{config.output}</span></button></div></div><div className="hv-insight" aria-live="polite"><span className="hv-section-label">SELECTED POINT <span>✳</span></span><h3>{details.title}</h3><p>{details.text}</p><div className="hv-atlas-link"><span>ATLAS CORRELATE · {link.network.name}</span><strong>{link.node.label}</strong><p>{link.node.role}. The diagram is schematic; atlas parcels and connected tracts are approximate, not a diagnosis.</p><button type="button" className="btn btn--small" onClick={showStageInBrain}><Brain size={13} aria-hidden /> View selected stage in 3D</button></div></div></div>
       <div className="hv-end"><span>Illustrative model, not a diagnostic tool. Experiences vary between individuals.</span><a href="#lab-interactive-exercise">CONTINUE TO INTERACTIVE EXERCISE <ArrowDown size={14}/></a></div>
     </div>
   );

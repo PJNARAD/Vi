@@ -1,3 +1,5 @@
+import { RelatedConcepts } from '../discovery/RelatedConcepts';
+import { isModuleId } from '../../app/routes';
 import { type ReactNode, useEffect, useState } from 'react';
 import { BookOpen, Copy, Gauge, PanelRightClose, PanelRightOpen, SlidersHorizontal } from 'lucide-react';
 import { Tex } from '../equations/Tex';
@@ -58,7 +60,7 @@ export function ModuleLayout(props: ModuleLayoutProps) {
   // Keyboard shortcuts.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.metaKey || e.ctrlKey || e.altKey || isTypingTarget(e.target)) return;
+      if (e.metaKey || e.ctrlKey || e.altKey || isTypingTarget(e.target) || document.querySelector('[aria-modal="true"]')) return;
       const cam = useCameraStore.getState();
       const preset = presets.find((p) => p.key === e.key);
       if (preset) {
@@ -124,7 +126,7 @@ export function ModuleLayout(props: ModuleLayoutProps) {
         </button>
       </div>
       <div className="panel__scroll" role="tabpanel">
-        {rightTab === 'data' ? measurements : learn}
+        {rightTab === 'data' ? measurements : <>{learn}{isModuleId(id) && <RelatedConcepts module={id} />}</>}
       </div>
     </>
   );
@@ -168,7 +170,7 @@ export function ModuleLayout(props: ModuleLayoutProps) {
             </>
           )}
           {mobileTab === 'data' && measurements}
-          {mobileTab === 'learn' && learn}
+          {mobileTab === 'learn' && <>{learn}{isModuleId(id) && <RelatedConcepts module={id} />}</>}
         </div>
       </div>
     );

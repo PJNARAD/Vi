@@ -57,12 +57,18 @@ Every explorer has the same structure:
 On mobile the panels become tabs under the viewport.
 
 ### App pages
-- **Explore (Overview):** introduction, explorer cards with thumbnails computed from the real formulas, layout and axis conventions, and renderer status.
+- **Explore (Overview):** introduction, explorer cards with thumbnails computed from the real formulas, layout and axis conventions, renderer status, and a short beginner/advanced onboarding tour that launches an experiment.
 - **Learning:** 21 guided experiments across all seven explorers. *Start* opens the explorer, applies the set-up and highlights the experiment card. Progress is stored in `localStorage`.
 - **Settings:**
   - Renderer status and preference (Auto / WebGPU / WebGL2).
   - Last measured diagnostics: scene, FPS, vertices, triangles, draw calls, geometries/textures, canvas resolution and DPR.
   - Quality (auto-adaptive / high / medium / low), reduced motion, display toggles, and a copyable diagnostics report.
+
+### Discovery and accessibility
+
+- **Search** in the top bar finds explorers, guided experiments, brain structures and neurological conditions. Selecting a result opens its relevant module or atlas context. The search dialog and mobile navigation support keyboard focus containment and Escape.
+- **Related concepts** in explorer learning panels link to other modules. In the Perception Lab, select an input, processing or output point and choose **View selected stage in 3D** to see an approximate corresponding atlas node and connected tracts. Use the profile selector to compare presentations where available; these are educational schematics, not diagnostic maps.
+- The app respects both its motion setting and the system reduced-motion preference, and provides textual labels and keyboard-accessible alternatives for the human diagram. The 3D atlas also has an anatomy browser for selecting structures without using the canvas.
 
 ### Sharing and export
 - The address bar always encodes the module, its parameters and the camera preset (`?m=surfaces&expr=x%5E2-y%5E2&cam=xy&proj=o`). Invalid or unknown link parameters are ignored, with a notice.
