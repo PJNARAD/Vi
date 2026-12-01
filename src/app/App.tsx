@@ -129,7 +129,7 @@ function TopBar({ onMenu, onSearch }: { onMenu: () => void; onSearch: () => void
         </button>
         {isExplorer && (
           <>
-            <button
+            {module !== 'neuron' && <button
               className="btn btn--ghost btn--small"
               disabled={busy}
               data-testid="screenshot"
@@ -149,7 +149,7 @@ function TopBar({ onMenu, onSearch }: { onMenu: () => void; onSearch: () => void
               title="Save a PNG of the 3D viewport"
             >
               <Camera size={14} aria-hidden /> <span className="hide-sm">Screenshot</span>
-            </button>
+            </button>}
             {actions.exportCsv && (
               <button className="btn btn--ghost btn--small" onClick={() => actions.exportCsv && downloadCsv(actions.exportCsv())} aria-label="Download CSV" title="Download the sampled data as CSV" data-testid="export-csv">
                 <Download size={14} aria-hidden /> <span className="hide-sm">CSV</span>

@@ -4,7 +4,7 @@ import { useRoute, type ModuleId } from '../../app/routes';
 const RELATED: Partial<Record<ModuleId, ModuleId[]>> = {
   waveform: ['series', 'parametric'], polynomial: ['surfaces', 'parametric'], planetary: ['parametric', 'vectors'],
   series: ['waveform', 'surfaces'], surfaces: ['vectors', 'parametric'], vectors: ['surfaces', 'planetary'],
-  parametric: ['waveform', 'surfaces'], brain: ['learn'],
+  parametric: ['waveform', 'surfaces'], neuron: ['brain', 'waveform'], brain: ['neuron', 'learn'],
 };
 export function RelatedConcepts({ module }: { module: ModuleId }) {
   const go = useRoute(s => s.go);

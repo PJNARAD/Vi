@@ -105,6 +105,9 @@ function Art({ id }: { id: ModuleId }) {
       );
       break;
     }
+    case 'neuron':
+      body = <><circle cx="85" cy="43" r="14" stroke={C.cyan} /><path d="M72 42L48 24M74 35L60 15M72 49L50 67M99 43H206M112 37v12M145 37v12M178 37v12M206 43l14 -10m-14 10 14 10" stroke={C.cyan} strokeWidth={2} /><circle cx="158" cy="43" r="4" fill={C.gold} /></>;
+      break;
     case 'brain':
       body = <Brain x={100} y={13} width={60} height={60} color={C.cyan} strokeWidth={1} />;
       break;
@@ -188,7 +191,7 @@ export default function Overview() {
             <div className="eyebrow">Interactive 3D mathematics</div>
             <h1>See the structure behind the formulas.</h1>
             <p className="lead">
-              Vi brings together seven live mathematical explorers and an anatomical brain atlas. In the math explorers, every curve, root and surface is computed from the equation on screen — move a slider and the geometry, equation and measured values update together. The brain explorer uses a referenced cortical-surface dataset.
+              Vi brings together seven live mathematical explorers, a neuron model, and an anatomical brain atlas. In the math explorers, every curve, root and surface is computed from the equation on screen — move a slider and the geometry, equation and measured values update together. The brain explorer uses a referenced cortical-surface dataset.
             </p>
             <div style={{ margin: '14px 0', fontSize: 15 }}>
               <Tex tex="e^{i\theta} = \cos\theta + i\sin\theta" />

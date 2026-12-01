@@ -1,5 +1,5 @@
 import { lazy, type ComponentType, type LazyExoticComponent } from 'react';
-import { Activity, BookOpen, Brain, Compass, Mountain, Orbit, Settings, Shapes, Sigma, Waves, Wind } from 'lucide-react';
+import { Activity, BookOpen, Brain, Compass, Mountain, Orbit, Settings, Shapes, Share2, Sigma, Waves, Wind } from 'lucide-react';
 import type { ModuleId } from './routes';
 import type { ParamStore, Schema } from '../store/params';
 import { waveParams } from '../scenes/waveform/params';
@@ -9,6 +9,7 @@ import { seriesParams } from '../scenes/series/params';
 import { surfParams } from '../scenes/surfaces/params';
 import { vecParams } from '../scenes/vectors/params';
 import { paraParams } from '../scenes/parametric/params';
+import { neuronParams } from '../scenes/neuron/params';
 
 export interface ModuleEntry {
   id: ModuleId;
@@ -115,6 +116,17 @@ export const MODULES: Record<ModuleId, ModuleEntry> = {
     component: lazy(() => import('../scenes/parametric/ParametricModule')),
     params: asStore(paraParams),
   },
+  neuron: {
+    id: 'neuron',
+    title: 'Neuron & Synapse Explorer',
+    nav: 'Neuron & Synapse',
+    short: 'From inputs to a synaptic response',
+    description: 'Explore a simplified neuron: balance inputs, observe threshold events and follow their delayed effect at a synapse.',
+    icon: Share2,
+    group: 'more',
+    component: lazy(() => import('../scenes/neuron/NeuronModule')),
+    params: asStore(neuronParams),
+  },
   brain: {
     id: 'brain',
     title: 'Human Brain Explorer',
@@ -147,4 +159,4 @@ export const MODULES: Record<ModuleId, ModuleEntry> = {
   },
 };
 
-export const NAV_ORDER: ModuleId[] = ['overview', 'waveform', 'polynomial', 'planetary', 'series', 'surfaces', 'vectors', 'parametric', 'brain', 'learn', 'settings'];
+export const NAV_ORDER: ModuleId[] = ['overview', 'waveform', 'polynomial', 'planetary', 'series', 'surfaces', 'vectors', 'parametric', 'neuron', 'brain', 'learn', 'settings'];
