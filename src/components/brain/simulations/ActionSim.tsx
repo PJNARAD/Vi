@@ -39,7 +39,7 @@ const TOOLS: ToolTask[] = [
 function shuffledWithSeed<T>(arr: readonly T[], seed: number): T[] {
   const a = [...arr];
   for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.abs(Math.sin(seed * 97 + i * 31)) % (i + 1);
+    const j = Math.floor(Math.abs(Math.sin(seed * 97 + i * 31)) * (i + 1));
     [a[i], a[j]] = [a[j], a[i]];
   }
   return a;
