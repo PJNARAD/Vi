@@ -69,7 +69,7 @@ export async function createRenderer({ canvas, antialias, useWebGPU }: CreateOpt
   if (useWebGPU) {
     try {
       const mod = await import('three/webgpu');
-      const renderer = new mod.WebGPURenderer({ canvas: canvas as HTMLCanvasElement, antialias, alpha: false });
+      const renderer = new mod.WebGPURenderer({ canvas: canvas as HTMLCanvasElement, antialias, alpha: true });
       await renderer.init();
       const backend = (renderer as unknown as { backend?: { isWebGPUBackend?: boolean; device?: { lost?: Promise<{ reason?: string; message?: string }> } } }).backend;
       store.setRenderer({ active: backend?.isWebGPUBackend ? 'WebGPU' : 'WebGL2 (WebGPURenderer fallback backend)', lastError: null });
@@ -83,7 +83,7 @@ export async function createRenderer({ canvas, antialias, useWebGPU }: CreateOpt
       throw new Error(msg);
     }
   }
-  const renderer = new THREE.WebGLRenderer({ canvas: canvas as HTMLCanvasElement, antialias, alpha: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
+  const renderer = new THREE.WebGLRenderer({ canvas: canvas as HTMLCanvasElement, antialias, alpha: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
   store.setRenderer({ active: 'WebGL2' });
   return renderer;
 }

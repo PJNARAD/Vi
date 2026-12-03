@@ -2,7 +2,11 @@
    Vi — scientific-instrument design system
    ========================================================================== */
 :root {
-  --bg: #090a0f;
+  --bg: #060a0d;
+  /* Shared neural-workspace backdrop; keep cards and inputs solid for contrast. */
+  --workspace-glow: radial-gradient(ellipse at 46% 32%, rgba(16, 76, 76, 0.18), transparent 48%);
+  --workspace-dots: radial-gradient(circle, rgba(137, 189, 188, 0.14) 1px, transparent 1.2px);
+  --workspace-size: auto, 23px 23px;
   --panel: #11151d;
   --panel-2: #171d28;
   --panel-3: #1d2533;
@@ -37,6 +41,8 @@ html, body, #root { height: 100%; }
 body {
   margin: 0;
   background: var(--bg);
+  background-image: var(--workspace-glow), var(--workspace-dots);
+  background-size: var(--workspace-size);
   color: var(--text);
   font: 14px/1.5 var(--font);
   -webkit-font-smoothing: antialiased;
@@ -197,7 +203,7 @@ input[type='range']:disabled { cursor: not-allowed; }
 .infotip:hover::after, .infotip:focus::after { opacity: 1; }
 
 /* ---------- Viewport ---------- */
-.viewport { position: relative; flex: 1; min-width: 0; min-height: 0; background: radial-gradient(ellipse at 50% 40%, #0e121b 0%, var(--bg) 70%); overflow: hidden; }
+.viewport { position: relative; flex: 1; min-width: 0; min-height: 0; background: var(--bg); background-image: var(--workspace-glow), var(--workspace-dots); background-size: var(--workspace-size); overflow: hidden; }
 .viewport__canvas { position: absolute !important; inset: 0; touch-action: none; }
 .viewport__canvas canvas { outline: none; }
 .viewport--state { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; color: var(--text-2); padding: 24px; position: absolute; inset: 0; }
@@ -386,4 +392,23 @@ input[type='range']:disabled { cursor: not-allowed; }
 @media(max-width:899px) {
   .topbar__actions .btn, .topbar__menu, .drawer .icon-btn { min-width:44px; min-height:44px; }
   .brain-mobile-tabs button, .tabs--mobile button { min-height:44px; }
+}
+
+/* Site-wide dotted workspace, including mobile sheets and navigation.
+   Solid cards, dialogs, plots and form fields preserve their reading surfaces. */
+.app,
+.page,
+.module__stage {
+  background-color: var(--bg);
+  background-image: var(--workspace-glow), var(--workspace-dots);
+  background-size: var(--workspace-size);
+}
+.sidebar,
+.topbar,
+.drawer__panel,
+.panel,
+.module__sheet,
+.toolbar {
+  background-image: var(--workspace-dots);
+  background-size: 23px 23px;
 }

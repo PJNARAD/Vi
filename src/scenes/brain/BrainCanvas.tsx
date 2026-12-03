@@ -567,8 +567,8 @@ export function BrainCanvas({ onIntersections }: { onIntersections(ids: string[]
       <Canvas
         camera={{ position: [-6, 4, -7], fov: 35, near: 0.01, far: 100 }}
         dpr={qualityProfile(quality).dpr}
-        gl={{ antialias: quality !== 'low', localClippingEnabled: true, powerPreference: 'high-performance' }}
-        onCreated={({ gl }) => gl.setClearColor('#090a0f')}
+        gl={{ alpha: true, antialias: quality !== 'low', localClippingEnabled: true, powerPreference: 'high-performance' }}
+        onCreated={({ gl }) => gl.setClearColor('#060a0d', 0)}
       >
         <RendererLifecycle onLost={onLost} />
         <ambientLight intensity={0.68} />
