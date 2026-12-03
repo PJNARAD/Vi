@@ -224,7 +224,8 @@ export function Viewport({ mapping, bounds, presets, axes, follow, children, ove
           frameloop="always"
           onPointerMissed={onPointerMissed}
           onCreated={({ gl }) => {
-            gl.setClearColor(new THREE.Color('#090A0F'), 1);
+            // Reveal the shared CSS backdrop without drawing dots over the geometry.
+            gl.setClearColor(new THREE.Color('#060A0D'), 0);
           }}
         >
           <Suspense fallback={null}>

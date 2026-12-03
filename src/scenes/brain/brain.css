@@ -202,3 +202,13 @@
   .brain-explorer.brain-explorer--immersive .brain-toolbar { bottom:8px; max-height:34%; }
   .brain-immersive-bar { top:6px; }
 }
+
+/* Reuse the app backdrop in both the standard and immersive atlas. */
+.brain-stage {
+  background-image:var(--workspace-glow),var(--workspace-dots);
+  background-size:var(--workspace-size);
+}
+.brain-header,.brain-browser,.brain-info {
+  background-image:var(--workspace-dots);
+  background-size:23px 23px;
+}
