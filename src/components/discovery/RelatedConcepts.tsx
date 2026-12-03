@@ -2,8 +2,9 @@ import { ArrowRight } from 'lucide-react';
 import { MODULES } from '../../app/modules';
 import { useRoute, type ModuleId } from '../../app/routes';
 const RELATED: Partial<Record<ModuleId, ModuleId[]>> = {
-  waveform: ['series', 'parametric'], polynomial: ['surfaces', 'parametric'], planetary: ['parametric', 'vectors'],
+  waveform: ['series', 'parametric', 'telecom'], polynomial: ['surfaces', 'parametric'], planetary: ['parametric', 'vectors'],
   series: ['waveform', 'surfaces'], surfaces: ['vectors', 'parametric'], vectors: ['surfaces', 'planetary'],
+  telecom: ['waveform', 'series', 'neuron'],
   parametric: ['waveform', 'surfaces'], neuron: ['brain', 'waveform'], brain: ['neuron', 'learn'],
 };
 export function RelatedConcepts({ module }: { module: ModuleId }) {

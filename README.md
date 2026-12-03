@@ -245,3 +245,7 @@ src/
 - End-to-end browser tests (Playwright) for drag interactions.
 - Add a keyboard-driven way to move polynomial roots.
 - Optional: export to GLTF.
+
+### Telecommunication Lab — Inside the Phone
+
+Open **Inside the Phone** from the overview, or `/?m=telecom`. Phase 1 is a representative electronic landline with 69 selectable parts/functional regions, exploded assembly, linked educational schematic, six call/signal/failure scenarios, optional DTMF audio, and electronics/math experiments. Mobile devices are roadmap-only. See [scope, safety, sources, architecture and verification](docs/telecommunication-lab.md).

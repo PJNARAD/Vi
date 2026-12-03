@@ -1,5 +1,5 @@
 import { lazy, type ComponentType, type LazyExoticComponent } from 'react';
-import { Activity, BookOpen, Brain, Compass, Mountain, Orbit, Settings, Shapes, Share2, Sigma, Waves, Wind } from 'lucide-react';
+import { Activity, BookOpen, Brain, Compass, Mountain, Orbit, Phone, Settings, Shapes, Share2, Sigma, Waves, Wind } from 'lucide-react';
 import type { ModuleId } from './routes';
 import type { ParamStore, Schema } from '../store/params';
 import { waveParams } from '../scenes/waveform/params';
@@ -9,6 +9,7 @@ import { seriesParams } from '../scenes/series/params';
 import { surfParams } from '../scenes/surfaces/params';
 import { vecParams } from '../scenes/vectors/params';
 import { paraParams } from '../scenes/parametric/params';
+import { telecomParams } from '../scenes/telecom/params';
 import { neuronParams } from '../scenes/neuron/params';
 
 export interface ModuleEntry {
@@ -27,6 +28,11 @@ export interface ModuleEntry {
 const asStore = <S extends Schema>(s: ParamStore<S>) => s as unknown as ParamStore<Schema>;
 
 export const MODULES: Record<ModuleId, ModuleEntry> = {
+  telecom: {
+    id: 'telecom', title: 'Telecommunication Lab', nav: 'Inside the Phone', short: 'Copper, current & conversation',
+    description: 'Disassemble a representative landline telephone and follow signals from two people through circuits and a miniature exchange.',
+    icon: Phone, group: 'more', component: lazy(() => import('../scenes/telecom/TelecomModule')), params: asStore(telecomParams),
+  },
   overview: {
     id: 'overview',
     title: 'Overview',
@@ -159,4 +165,4 @@ export const MODULES: Record<ModuleId, ModuleEntry> = {
   },
 };
 
-export const NAV_ORDER: ModuleId[] = ['overview', 'waveform', 'polynomial', 'planetary', 'series', 'surfaces', 'vectors', 'parametric', 'neuron', 'brain', 'learn', 'settings'];
+export const NAV_ORDER: ModuleId[] = ['overview', 'waveform', 'polynomial', 'planetary', 'series', 'surfaces', 'vectors', 'parametric', 'neuron', 'brain', 'telecom', 'learn', 'settings'];
