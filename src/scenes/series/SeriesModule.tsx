@@ -1,3 +1,4 @@
+import { useUiColor } from '../../hooks/useUiColor';
 import { useEffect, useMemo } from 'react';
 import { useStore } from 'zustand';
 import { ModuleLayout } from '../../components/layout/ModuleLayout';
@@ -28,6 +29,7 @@ export const SERIES_CAMERA: CameraPreset[] = [
 const TAYLOR_VIEW: Record<string, [number, number]> = { exp: [-3, 3], sin: [-2 * Math.PI, 2 * Math.PI], cos: [-2 * Math.PI, 2 * Math.PI], ln1p: [-1.5, 3], geometric: [-2.5, 2] };
 
 export default function SeriesModule() {
+  const uiColor = useUiColor();
   const v = seriesParams.use((s) => s);
   const set = seriesParams.set;
   const isT = v.tab === 'taylor';
@@ -218,7 +220,7 @@ export default function SeriesModule() {
         rows={[
           { label: 'probe x', value: fmt(probe, 4) },
           { label: 'f(x)', value: Number.isFinite(fP) ? fmt(fP, 6) : 'undefined' },
-          { label: <span style={{ color: SERIES_COLORS.sum }}>{isT ? `T${N}(x)` : `S${N}(x)`}</span>, value: fmt(sP, 6) },
+          { label: <span style={{ color: uiColor(SERIES_COLORS.sum) }}>{isT ? `T${N}(x)` : `S${N}(x)`}</span>, value: fmt(sP, 6) },
           { label: '|error| at x', value: Number.isFinite(fP) ? Math.abs(fP - sP).toExponential(3) : '—', tone: probeOutside ? 'warn' : 'default' },
           ...(isT
             ? [

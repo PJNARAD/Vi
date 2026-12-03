@@ -1,3 +1,4 @@
+import { useUiColor } from '../../hooks/useUiColor';
 import { useEffect, useMemo, useRef } from 'react';
 import { ModuleLayout } from '../../components/layout/ModuleLayout';
 import { ExpressionInput, Section, Segmented, Slider, Toggle } from '../../components/controls/Controls';
@@ -26,6 +27,7 @@ const piFmt = (x: number) => {
 };
 
 export default function ParametricModule() {
+  const uiColor = useUiColor();
   const v = paraParams.use((s) => s);
   const set = paraParams.set;
   const reduced = useReducedMotion();
@@ -164,9 +166,9 @@ export default function ParametricModule() {
           title={`At (u, v) = (${fmt(t, 3)}, ${fmt(vProbe, 3)})`}
           rows={[
             { label: 'r(u, v)', value: fv(p) },
-            { label: <span style={{ color: PARA_COLORS.ru }}>r_u</span>, value: fv(part.ru) },
-            { label: <span style={{ color: PARA_COLORS.rv }}>r_v</span>, value: fv(part.rv) },
-            { label: <span style={{ color: PARA_COLORS.normal }}>n</span>, value: fv(part.normal) },
+            { label: <span style={{ color: uiColor(PARA_COLORS.ru) }}>r_u</span>, value: fv(part.ru) },
+            { label: <span style={{ color: uiColor(PARA_COLORS.rv) }}>r_v</span>, value: fv(part.rv) },
+            { label: <span style={{ color: uiColor(PARA_COLORS.normal) }}>n</span>, value: fv(part.normal) },
             { label: '|r_u × r_v| (area factor)', value: fmt(vlen([part.ru[1] * part.rv[2] - part.ru[2] * part.rv[1], part.ru[2] * part.rv[0] - part.ru[0] * part.rv[2], part.ru[0] * part.rv[1] - part.ru[1] * part.rv[0]]), 4) },
           ]}
         />

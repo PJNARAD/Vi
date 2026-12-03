@@ -1,0 +1,171 @@
+/* Appearance is persisted by the settings store and applied on <html>. */
+:root {
+  --text-3: #9aa6b7;
+  --track: rgba(255, 255, 255, .18);
+  --floating: rgba(17, 21, 29, .96);
+}
+:root[data-appearance='dark'],
+:root[data-appearance='white'] {
+  --workspace-dots: none;
+  --workspace-glow: none;
+}
+:root[data-appearance='white'] {
+  color-scheme: light;
+  --bg: #ffffff;
+  --panel: #ffffff;
+  --panel-2: #f4f6f8;
+  --panel-3: #e8eef2;
+  --border: #cbd3dc;
+  --border-strong: #8d9baa;
+  --text: #17212e;
+  --text-2: #37485b;
+  --text-3: #526175;
+  --cyan: #006b7a;
+  --magenta: #85318d;
+  --gold: #805200;
+  --green: #176443;
+  --warning: #805000;
+  --error: #ac263a;
+  --x: #ac2934;
+  --y: #176443;
+  --z: #235baa;
+  --track: #aab8c5;
+  --floating: rgba(255, 255, 255, .97);
+  --exhibit-foreground: var(--text-2);
+  --exhibit-surface: var(--panel);
+  --exhibit-border: var(--border);
+}
+.appearance-select {
+  background: var(--panel-2); color: var(--text); border: 1px solid var(--border-strong);
+  border-radius: 7px; padding: 4px 7px; min-height: 34px; max-width: 116px;
+}
+.shortcut-backdrop {
+  position: fixed; inset: 0; z-index: 220; background: #0009; padding: 24px 16px;
+  display: flex; align-items: center; justify-content: center;
+}
+.shortcut-guide {
+  width: min(600px, 100%); max-height: 90dvh; overflow: auto; padding: 22px;
+  border: 1px solid var(--border-strong); border-radius: 14px; background: var(--panel);
+  box-shadow: 0 24px 80px #0005;
+}
+.shortcut-guide header, .shortcut-guide h2 { display: flex; align-items: center; gap: 10px; }
+.shortcut-guide header { justify-content: space-between; margin-bottom: 12px; }
+.shortcut-guide h2 { font-size: 19px; }
+.shortcut-guide h3 { margin: 20px 0 8px; font-size: 14px; }
+.shortcut-guide p { color: var(--text-2); }
+.shortcut-guide dl { margin: 0; }
+.shortcut-guide dl > div { display: grid; grid-template-columns: 150px 1fr; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--border); }
+.shortcut-guide dd { margin: 0; color: var(--text-2); }
+kbd { font: 12px var(--mono); padding: 3px 5px; background: var(--panel-2); border: 1px solid var(--border-strong); border-radius: 4px; }
+.asset-loading { gap: 12px; max-width: 460px; margin: auto; }
+.asset-loading h3 { color: var(--text); font-size: 17px; }
+.asset-loading p { margin: 0; }
+.asset-loading progress { width: min(100%, 300px); height: 10px; accent-color: var(--cyan); }
+.asset-loading small { color: var(--text-3); }
+.asset-loading__bytes { font: 12px var(--mono); }
+/* More forgiving numeric entry and clear focus on every appearance. */
+.slider .control__row { flex-wrap: wrap; }
+.slider__value { margin-left: auto; }
+input[type='range'] { height: 32px; }
+input[type='range']::-webkit-slider-runnable-track { background: linear-gradient(to right, var(--cyan) var(--pct, 50%), var(--track) var(--pct, 50%)); }
+input[type='range']::-moz-range-track { background: var(--track); }
+.slider .num-input { min-height: 32px; width: 84px; }
+button, a, input, select, summary { scroll-margin: 12px; }
+/* Light surfaces must not inherit the old hard-coded dark floating backgrounds. */
+:root[data-appearance='white'] .topbar,
+:root[data-appearance='white'] .viewport__badge,
+:root[data-appearance='white'] .viewport__diag,
+:root[data-appearance='white'] .hover-tip,
+:root[data-appearance='white'] .legend,
+:root[data-appearance='white'] .brain-pin,
+:root[data-appearance='white'] .brain-immersive-bar,
+:root[data-appearance='white'] .brain-explorer--immersive .brain-browser,
+:root[data-appearance='white'] .brain-explorer--immersive .brain-info,
+:root[data-appearance='white'] .brain-explorer--immersive .brain-toolbar,
+:root[data-appearance='white'] .perception-lab__pill { background: var(--floating); }
+:root[data-appearance='white'] .global-search__dialog { background: var(--panel); border-color: var(--border-strong); }
+:root[data-appearance='white'] .global-search__results button:hover { background: var(--panel-2); }
+:root[data-appearance='white'] .global-search__input { border-color: var(--border-strong); }
+:root[data-appearance='white'] .discovery-onboarding { background: var(--panel-2); }
+:root[data-appearance='white'] code { background: var(--panel-3); }
+:root[data-appearance='white'] .brain-hover { text-shadow: none; }
+:root[data-appearance='white'] .viewport__lost { background: var(--floating); }
+:root[data-appearance='white'] .neuron-stage,
+:root[data-appearance='white'] .hv-stage { background: var(--panel-2); }
+:root[data-appearance='white'] .perception-lab--experience,
+:root[data-appearance='white'] .perception-lab--experience .perception-lab__body {
+  background: var(--bg); color: var(--text);
+}
+:root[data-appearance='white'] .perception-lab--experience .perception-lab__head,
+:root[data-appearance='white'] .perception-lab--experience .perception-lab__tabs { background: var(--panel); }
+:root[data-appearance='white'] .neuron-page h1,
+:root[data-appearance='white'] .neuron-page h2,
+:root[data-appearance='white'] .hv h1,
+:root[data-appearance='white'] .hv h2,
+:root[data-appearance='white'] .hv h3 { color: var(--text); }
+:root[data-appearance='white'] .neuron-chart text,
+:root[data-appearance='white'] .neuron-diagram text,
+:root[data-appearance='white'] .hv-svg text { fill: var(--text-2); }
+:root[data-appearance='white'] .neuron-parts button.is-selected,
+:root[data-appearance='white'] .brain-explorer .hv-controls button.is-active { background: var(--panel-3); color: var(--cyan); }
+/* The anatomy/experiment graphics retain their scientific colours, not an inverted filter. */
+:root[data-appearance='white'] .plot svg text { fill: var(--text-2); }
+@media (max-width: 899px), (pointer: coarse) {
+  /* Include custom brain/lab controls, not just the common button component. */
+  :root body button, :root body select, :root body summary,
+  :root body .nav__item { min-height: 44px; }
+  :root body .icon-btn, :root body .tool-btn { min-width: 44px; }
+  :root body input:not([type='checkbox']):not([type='radio']) { min-height: 44px; font-size: 16px; }
+  :root body input[type='range'] { height: 44px; min-width: 0; touch-action: pan-y; }
+  input[type='range']::-webkit-slider-thumb { width: 24px; height: 24px; margin-top: -10px; }
+  input[type='range']::-moz-range-thumb { width: 18px; height: 18px; }
+  :root body .switch { height: 44px; width: 50px; }
+  :root body .switch__thumb { top: 13px; left: 5px; }
+  :root body .switch.is-on .switch__thumb { transform: translateX(24px); }
+  :root body .brain-check, :root body .toggle { min-height: 44px; }
+  :root body .brain-check input { width: 20px; height: 20px; }
+  .topbar { height: auto; min-height: 56px; flex-wrap: wrap; padding: 6px 10px; gap: 4px 8px; }
+  .topbar__title { flex: 1; }
+  .topbar__actions { flex: 0 0 100%; overflow-x: auto; padding-bottom: 3px; gap: 5px; }
+  .topbar__actions > * { flex-shrink: 0; }
+  .appearance-select { max-width: 118px; }
+  .shortcut-guide { padding: 16px; }
+  .shortcut-guide dl > div { grid-template-columns: 115px 1fr; }
+  .brain-header { flex-wrap: wrap; }
+  .brain-header-actions { flex-wrap: wrap; }
+  .brain-panel-tabs, .brain-reading { flex-wrap: wrap; }
+  :root body .brain-panel-tabs button { white-space: normal; }
+  .brain-toolbar-row { gap: 10px; }
+  .playback { flex-wrap: wrap; }
+}
+.brain-range > .slider { width: 100%; }
+.brain-range .slider input[type='range'] { height: 32px; }
+.brain-range .slider .num-input { width: 84px; height: auto; min-height: 32px; }
+.brain-range .slider .control__label { font-size: 12px; }
+.slider__formatted { color: var(--text-2); font: 11px var(--mono); }
+@media (max-width:899px), (pointer:coarse) {
+  :root body .brain-range .slider input { min-height: 44px; }
+}
+.volume-loading { min-width: 230px; max-width: 300px; padding: 14px; background: var(--floating); color: var(--text-2); border: 1px solid var(--border-strong); border-radius: 9px; font-size: 12px; }
+.volume-loading p { display: flex; align-items: center; gap: 8px; }
+.volume-loading svg { flex-shrink: 0; }
+:root[data-appearance='white'] .neuron-chart path[stroke='#79e5d7'] { stroke: #006b65; }
+:root[data-appearance='white'] .neuron-chart path[stroke='#91aef2'] { stroke: #3659a1; }
+:root[data-appearance='white'] .neuron-chart line[stroke='#e5b879'] { stroke: var(--gold); }
+:root[data-appearance='white'] .neuron-chart line[stroke='#e8f9f5'] { stroke: var(--text); }
+:root[data-appearance='white'] .neuron-chart circle { fill: var(--gold); }
+:root[data-appearance='white'] .neuron-plot__legend i { background: #006b65; }
+:root[data-appearance='white'] .neuron-plot__legend span:nth-child(2) i { background: #3659a1; }
+:root[data-appearance='white'] .neuron-plot__legend span:nth-child(3) i { background: var(--gold); }
+:root[data-appearance='white'] .btn--primary { color: #fff; }
+:root[data-appearance='white'] .btn--primary:hover { background: #005664; }
+:root[data-appearance='white'] .neuron-page :focus-visible,
+:root[data-appearance='white'] .hv :focus-visible { outline-color: var(--cyan); }
+:root[data-appearance='white'] .neuron-branch { stroke: #247c78; }
+:root[data-appearance='white'] .neuron-tip { fill: #247c78; }
+:root[data-appearance='white'] .neuron-part.is-selected .neuron-branch,
+:root[data-appearance='white'] .neuron-part:hover .neuron-branch { stroke: #005d58; }
+/* Keep the larger numeric opacity controls out of the floating bar's scroll clip. */
+.brain-immersive-bar.brain-immersive-bar--open { overflow: visible; }
+.brain-immersive-bar .brain-immersive-opacity { position: static; }
+.brain-immersive-bar .brain-immersive-pop { right: 50%; transform: translateX(50%); width: min(280px, calc(100vw - 32px)); }

@@ -1,5 +1,5 @@
-import { Component, type ReactNode, Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
-import { AlertTriangle, Camera, Download, Link2, Loader2, Menu, RotateCcw, Search, X } from 'lucide-react';
+import { Component, type ReactNode, Suspense, lazy, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { AlertTriangle, Camera, Download, Keyboard, Link2, Loader2, Menu, RotateCcw, Search, X } from 'lucide-react';
 import { MODULES, NAV_ORDER } from './modules';
 import { useRoute } from './routes';
 import { applyUrl, buildShareUrl, useUrlSync } from './urlState';
@@ -9,8 +9,10 @@ import { captureScreenshot } from '../scenes/shared/capture';
 import { copyText, downloadBlob, downloadCsv } from '../utils/clipboard';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 import { useDialogFocus } from '../hooks/useDialogFocus';
-import { useReducedMotion } from '../store/useSettingsStore';
+import { useReducedMotion, useSettingsStore, type Appearance } from '../store/useSettingsStore';
 import { runCapabilityCheck } from '../scenes/shared/renderer';
+
+import { ShortcutGuide } from '../components/discovery/ShortcutGuide';
 
 const GlobalSearch = lazy(() => import('../components/discovery/GlobalSearch'));
 
@@ -108,12 +110,13 @@ function Brand() {
   );
 }
 
-function TopBar({ onMenu, onSearch }: { onMenu: () => void; onSearch: () => void }) {
+function TopBar({ onMenu, onSearch, onShortcuts }: { onMenu: () => void; onSearch: () => void; onShortcuts: () => void }) {
   const module = useRoute((s) => s.module);
   const actions = useModuleActions();
   const entry = MODULES[module];
   const isExplorer = !!entry.params;
   const [busy, setBusy] = useState(false);
+  const appearance = useSettingsStore(s => s.appearance);
   return (
     <header className="topbar">
       <button className="icon-btn topbar__menu" onClick={onMenu} aria-label="Open navigation">
@@ -123,6 +126,15 @@ function TopBar({ onMenu, onSearch }: { onMenu: () => void; onSearch: () => void
         <span className="topbar__module">{entry.title}</span>
       </div>
       <div className="topbar__actions">
+        <select className="appearance-select" aria-label="Background appearance" value={appearance}
+          onChange={e => useSettingsStore.getState().set({ appearance: e.target.value as Appearance })}>
+          <option value="dotted">Dotted</option>
+          <option value="dark">Plain dark</option>
+          <option value="white">Pure white</option>
+        </select>
+        <button className="btn btn--ghost btn--small" onClick={onShortcuts} aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)">
+          <Keyboard size={16} aria-hidden /><span className="hide-sm">Shortcuts</span>
+        </button>
         <button className="btn btn--ghost btn--small" onClick={onSearch} aria-label="Search Vi" title="Search Vi"><Search size={15} aria-hidden /> <span className="hide-sm">Search</span></button>
         <button className="btn btn--ghost btn--small" onClick={() => copyText(buildShareUrl(), 'Shareable link copied')} aria-label="Share scene" title="Copy a link to this exact scene" data-testid="share">
           <Link2 size={14} aria-hidden /> <span className="hide-sm">Share</span>
@@ -198,6 +210,23 @@ export function App() {
   const nav = useRoute((s) => s.nav);
   const [drawer, setDrawer] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const closeShortcuts = useCallback(() => setShortcutsOpen(false), []);
+  const appearance = useSettingsStore(s => s.appearance);
+  useLayoutEffect(() => {
+    document.documentElement.dataset.appearance = appearance;
+  }, [appearance]);
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if (e.key !== '?' || e.ctrlKey || e.metaKey || e.altKey ||
+        (e.target as HTMLElement)?.closest?.('input, textarea, select, [contenteditable="true"]') ||
+        document.querySelector('[aria-modal="true"]')) return;
+      e.preventDefault();
+      setShortcutsOpen(true);
+    };
+    window.addEventListener('keydown', key);
+    return () => window.removeEventListener('keydown', key);
+  }, []);
   const drawerRef = useRef<HTMLDivElement>(null);
   const closeDrawer = useCallback(() => setDrawer(false), []);
   useDialogFocus(drawerRef, closeDrawer, drawer);
@@ -243,7 +272,7 @@ export function App() {
         </div>
       )}
       <div className="app__main">
-        <TopBar onMenu={() => setDrawer(true)} onSearch={() => setSearchOpen(true)} />
+        <TopBar onMenu={() => setDrawer(true)} onSearch={() => setSearchOpen(true)} onShortcuts={() => setShortcutsOpen(true)} />
         <main id="main" className="app__content" tabIndex={-1}>
           <PageBoundary key={`${module}-${nav}`} name={MODULES[module].title}>
             <Suspense
@@ -259,6 +288,7 @@ export function App() {
         </main>
       </div>
       {searchOpen && <Suspense fallback={<div className="global-search" role="status">Loading search…</div>}><GlobalSearch close={closeSearch} /></Suspense>}
+      {shortcutsOpen && <ShortcutGuide close={closeShortcuts} module={module} />}
       <Toasts />
     </div>
   );

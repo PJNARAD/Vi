@@ -4,9 +4,11 @@ import { useMediaQuery } from '../hooks/useMediaQuery';
 
 export type RendererPreference = 'auto' | 'webgpu' | 'webgl';
 export type QualityMode = 'auto' | 'high' | 'medium' | 'low';
+export type Appearance = 'dotted' | 'dark' | 'white';
 export type MotionPreference = 'system' | 'reduce' | 'full';
 
 export interface Settings {
+  appearance: Appearance;
   rendererPreference: RendererPreference;
   quality: QualityMode;
   motion: MotionPreference;
@@ -19,6 +21,7 @@ export interface Settings {
 }
 
 export const DEFAULT_SETTINGS: Settings = {
+  appearance: 'dotted',
   rendererPreference: 'auto',
   quality: 'auto',
   motion: 'system',

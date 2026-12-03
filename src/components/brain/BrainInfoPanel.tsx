@@ -1,3 +1,4 @@
+import { Slider } from '../controls/Controls';
 import { Columns2, Crosshair, EyeOff, Layers, Play, Scan, Scissors, Sparkles } from 'lucide-react';
 import { layers, structureById, systems } from '../../data/brain/structures';
 import { sourceById } from '../../data/brain/sources';
@@ -123,18 +124,9 @@ export function BrainInfoPanel({ onOpenTab }: { onOpenTab?: (tab: BrowserTab) =>
         </button>
       </div>
 
-      <label className="brain-range">
-        Structure opacity <output>{Math.round((state.opacity[s.id] ?? 1) * 100)}%</output>
-        <input
-          aria-label="Selected parcel opacity"
-          type="range"
-          min="0"
-          max="1"
-          step="0.05"
-          value={state.opacity[s.id] ?? 1}
-          onChange={e => state.setStructureOpacity(s.id, +e.target.value)}
-        />
-      </label>
+      <div className="brain-range"><Slider label="Structure opacity" value={state.opacity[s.id] ?? 1}
+        min={0} max={1} step={0.05} onChange={value => state.setStructureOpacity(s.id, value)}
+        format={value => `${Math.round(value * 100)}%`} /></div>
       <label className="brain-check">
         <input
           type="checkbox"

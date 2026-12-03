@@ -1,4 +1,5 @@
 import { Box3, BufferGeometry, DataTexture, Group, LinearFilter, Mesh, NearestFilter, Object3D, Plane, RGBAFormat, UnsignedByteType, Vector3 } from 'three';
+import { readAssetResponse, type DownloadProgress } from './assetDownload';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { corticalStructures, structures } from '../../data/brain/structures';
 import type { SliceAxis, SliceMode } from '../../types/brain';
@@ -54,21 +55,58 @@ export function validateMeshIds(ids: string[]) {
   }
 }
 
-async function fetchAndParseGlb(url: string, signal: AbortSignal) {
-  const response = await fetch(url, { signal });
-  if (!response.ok) throw new Error(`Brain asset request failed (${response.status})`);
-  const data = await response.arrayBuffer();
-  signal.throwIfAborted();
-  return new GLTFLoader().parseAsync(data, '');
-}
+export interface BrainLoadProgress extends DownloadProgress { completedDownloads: number }
 
-export async function loadBrainAsset(signal: AbortSignal, onStage?: (stage: string) => void): Promise<BrainAsset> {
-  onStage?.('Loading 68 cortical parcels & 81 subcortical/pathway structures…');
-  const base = import.meta.env.BASE_URL;
-  const [cortexGltf, deepGltf] = await Promise.all([
-    fetchAndParseGlb(`${base}brain/cortex-dk.glb`, signal),
-    fetchAndParseGlb(`${base}brain/subcortex-tracts.glb`, signal),
-  ]);
+export async function loadBrainAsset(
+  signal: AbortSignal, onStage?: (stage: string) => void, onProgress?: (progress: BrainLoadProgress) => void,
+): Promise<BrainAsset> {
+  signal.throwIfAborted();
+  onStage?.('Downloading cortical and deep-brain anatomy…');
+  const downloads = new AbortController();
+  const abortDownloads = () => downloads.abort(signal.reason);
+  signal.addEventListener('abort', abortDownloads, { once: true });
+  let firstFailure: unknown;
+  const progress: DownloadProgress[] = [{ loaded: 0, total: null }, { loaded: 0, total: null }];
+  let completedDownloads = 0;
+  const publish = () => onProgress?.({
+    loaded: progress.reduce((sum, p) => sum + p.loaded, 0),
+    total: progress.every(p => p.total !== null) ? progress.reduce((sum, p) => sum + p.total!, 0) : null,
+    completedDownloads,
+  });
+  const fetchAndParse = async (file: string, index: number) => {
+    const response = await fetch(`${import.meta.env.BASE_URL}brain/${file}`, { signal: downloads.signal });
+    const data = await readAssetResponse(response, downloads.signal, p => { progress[index] = p; publish(); });
+    completedDownloads++;
+    publish();
+    if (completedDownloads === 2) onStage?.('Preparing 149 anatomical structures…');
+    downloads.signal.throwIfAborted();
+    return new GLTFLoader().parseAsync(data, '');
+  };
+  // Fail fast on a bad request, but still collect both results for deterministic cleanup.
+  const request = (file: string, index: number) => fetchAndParse(file, index).catch(error => {
+    if (!downloads.signal.aborted) { firstFailure = error; downloads.abort(); }
+    throw error;
+  });
+  const results = await Promise.allSettled([
+    request('cortex-dk.glb', 0), request('subcortex-tracts.glb', 1),
+  ]).finally(() => signal.removeEventListener('abort', abortDownloads));
+  // Dispose any successful half if the other request failed or the viewer unmounted.
+  const failure = results.find(r => r.status === 'rejected');
+  if (failure || signal.aborted) {
+    for (const result of results) if (result.status === 'fulfilled') {
+      result.value.scene.traverse(obj => {
+        if (obj instanceof Mesh) {
+          obj.geometry.dispose();
+          (Array.isArray(obj.material) ? obj.material : [obj.material]).forEach(m => m.dispose());
+        }
+      });
+    }
+    if (failure?.status === 'rejected') throw firstFailure ?? failure.reason;
+    signal.throwIfAborted();
+  }
+  const cortexGltf = (results[0] as PromiseFulfilledResult<Awaited<ReturnType<GLTFLoader['parseAsync']>>>).value;
+  const deepGltf = (results[1] as PromiseFulfilledResult<Awaited<ReturnType<GLTFLoader['parseAsync']>>>).value;
+  onStage?.('Validating geometry and anatomical labels…');
 
   const root = new Group();
   root.add(cortexGltf.scene);

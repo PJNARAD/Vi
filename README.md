@@ -76,6 +76,14 @@ On mobile the panels become tabs under the viewport.
 - **Related concepts** in explorer learning panels link to other modules. In the Perception Lab, select an input, processing or output point and choose **View selected stage in 3D** to see an approximate corresponding atlas node and connected tracts. Use the profile selector to compare presentations where available; these are educational schematics, not diagnostic maps.
 - The app respects both its motion setting and the system reduced-motion preference, and provides textual labels and keyboard-accessible alternatives for the human diagram. The 3D atlas also has an anatomy browser for selecting structures without using the canvas.
 
+### Appearance and usability
+
+- **Background appearance** in the top bar (also in Settings) offers **Dotted**, **Plain dark**, and **Pure white**, remembered in this browser.
+- **Shortcuts** or **?** opens a keyboard guide with focus containment and Escape dismissal.
+- Mobile controls have larger touch targets; formatted sliders separate the editable number from units. Brain opacity and slice controls also support direct numeric entry.
+- Brain downloads report real bytes and preparation stages; MRI slices show loading/error/retry feedback.
+- [Implementation and targeted accessibility verification](docs/usability.md). Run `npm run test:usability:browser` for the browser regression suite.
+
 ### Sharing and export
 - The address bar always encodes the module, its parameters and the camera preset (`?m=surfaces&expr=x%5E2-y%5E2&cam=xy&proj=o`). Invalid or unknown link parameters are ignored, with a notice.
 - The header has **Share** (copy link), **Screenshot** (PNG of what is rendered; WebGPU canvases are read back through a render target) and **CSV** (the sampled data of the current scene).

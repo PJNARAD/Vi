@@ -218,8 +218,10 @@ test('camera presets, real 3D clipping, registered T1 MRI & aseg slices, orbit a
   await page.getByRole('button', { name: /Surface cutaway/ }).click();
   for (const axis of ['sagittal', 'coronal', 'axial']) {
     await page.getByLabel('Slice plane', { exact: true }).selectOption(axis);
-    await page.getByLabel('Slice position', { exact: true }).fill('0.35');
-    await expect(page.locator('.brain-slice-controls output')).toContainText('21 mm');
+    // Slice controls now expose physical millimetres rather than internal world units.
+    await page.getByRole('spinbutton', { name: 'Slice position (number)', exact: true }).fill('21');
+    await page.getByRole('spinbutton', { name: 'Slice position (number)', exact: true }).press('Enter');
+    await expect(page.getByRole('slider', { name: 'Slice position', exact: true })).toHaveValue('21');
     await expect(page.locator('.brain-slice-controls summary')).not.toContainText('(0)');
     await page.getByLabel('Reverse cut').check();
     await frame(page);
@@ -388,7 +390,7 @@ test('immersive full-screen brain mode: enter, floating controls, resize, exit â
 
   // quick opacity controls + camera toolbar stay reachable
   await page.getByTestId('immersive-opacity').click();
-  await page.getByLabel('Cortical peel opacity (immersive)').fill('0.3');
+  await page.getByRole('slider', { name: 'Cortical peel opacity (immersive)', exact: true }).fill('0.3');
   await expect(page.getByLabel('Anatomical camera view')).toBeVisible();
 
   // exit with the floating control

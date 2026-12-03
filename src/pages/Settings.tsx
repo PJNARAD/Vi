@@ -3,7 +3,7 @@ import { REVISION } from 'three';
 import { Cpu, Gauge, MonitorCog, RotateCcw, Accessibility, Eye } from 'lucide-react';
 import { Segmented, Toggle } from '../components/controls/Controls';
 import { useRuntimeStore } from '../store/useRuntimeStore';
-import { useSettingsStore, type MotionPreference, type QualityMode, type RendererPreference } from '../store/useSettingsStore';
+import { useSettingsStore, type Appearance, type MotionPreference, type QualityMode, type RendererPreference } from '../store/useSettingsStore';
 import { runCapabilityCheck } from '../scenes/shared/renderer';
 import { MODULES } from '../app/modules';
 import { isModuleId, useRoute } from '../app/routes';
@@ -48,6 +48,13 @@ export default function Settings() {
         <p className="lead">Preferences are stored in this browser only. Renderer details below are measured, not assumed: WebGPU is reported only if WebGPURenderer actually initialised with its WebGPU backend.</p>
 
         <div className="grid-2" style={{ marginTop: 20 }}>
+          <section className="settings-card" aria-labelledby="st-appearance">
+            <h3 id="st-appearance"><Eye size={16} aria-hidden /> Appearance</h3>
+            <Segmented<Appearance> label="Background" value={s.appearance}
+              options={[{ value: 'dotted', label: 'Dotted' }, { value: 'dark', label: 'Plain dark' }, { value: 'white', label: 'Pure white' }]}
+              onChange={appearance => s.set({ appearance })} />
+            <p className="dim">Pure white removes the pattern and glow and switches text and controls to a light palette. You can also change this from the top bar on any page.</p>
+          </section>
           <section className="settings-card" aria-labelledby="st-renderer">
             <h3 id="st-renderer" style={{ display: 'flex', gap: 8, alignItems: 'center' }}><Cpu size={16} aria-hidden /> Renderer</h3>
             <dl className="kv" data-testid="renderer-status">

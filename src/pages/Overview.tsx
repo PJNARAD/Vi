@@ -10,7 +10,7 @@ import { FOURIER_PRESETS, fourierPartialSum } from '../math/fourier';
 const SQUARE9 = FOURIER_PRESETS.square.exact(9);
 import { Tex } from '../components/equations/Tex';
 
-const C = { cyan: '#00D5E8', magenta: '#E879F9', gold: '#FFD166', green: '#55D6A5', dim: 'rgba(255,255,255,0.14)', x: '#F26B6B', y: '#4FD69C', z: '#5AA9FF' };
+const C = { cyan: 'var(--cyan)', magenta: 'var(--magenta)', gold: 'var(--gold)', green: 'var(--green)', dim: 'var(--border-strong)', x: 'var(--x)', y: 'var(--y)', z: 'var(--z)' };
 
 const path = (pts: [number, number][]) => pts.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join('');
 const sample = (n: number, f: (s: number) => [number, number]) => Array.from({ length: n }, (_, i) => f(i / (n - 1)));
@@ -151,26 +151,26 @@ function HeroArt() {
   const axis0 = proj(t0, 0, 0);
   const q = circ(t0);
   const grid: React.ReactNode[] = [];
-  for (let i = 0; i <= 19; i++) grid.push(<path key={`g${i}`} d={path([proj(i, 2.1, -1.4), proj(i, 2.1, 1.4)])} stroke="rgba(255,255,255,0.05)" />);
+  for (let i = 0; i <= 19; i++) grid.push(<path key={`g${i}`} d={path([proj(i, 2.1, -1.4), proj(i, 2.1, 1.4)])} stroke="var(--border)" />);
   return (
     <svg className="overview-hero__art" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="A helix whose projections are sine and cosine waves" fill="none">
       {grid}
-      <path d={path([proj(0, 2.1, -1.4), proj(T + 0.4, 2.1, -1.4), proj(T + 0.4, 2.1, 1.4), proj(0, 2.1, 1.4), proj(0, 2.1, -1.4)])} stroke="rgba(255,255,255,0.10)" />
+      <path d={path([proj(0, 2.1, -1.4), proj(T + 0.4, 2.1, -1.4), proj(T + 0.4, 2.1, 1.4), proj(0, 2.1, 1.4), proj(0, 2.1, -1.4)])} stroke="var(--border)" />
       <path d={path(wall)} stroke={C.magenta} strokeWidth={2} opacity={0.75} />
       <path d={path([proj(0, 0, 0), proj(T + 0.8, 0, 0)])} stroke={C.x} strokeWidth={1.4} opacity={0.75} />
       {pieces.map((pc, i) => (
-        <path key={i} d={path(pc.pts)} stroke="#F3F6FA" strokeWidth={pc.back ? 1.6 : 2.8} opacity={pc.back ? 0.45 : 1} />
+        <path key={i} d={path(pc.pts)} stroke="var(--text)" strokeWidth={pc.back ? 1.6 : 2.8} opacity={pc.back ? 0.45 : 1} />
       ))}
       <path d={`M${axis0[0]} ${axis0[1]}L${p[0]} ${p[1]}`} stroke={C.gold} strokeWidth={2.2} />
       <path d={`M${p[0]} ${p[1]}L${proj(t0, 2.1, Math.cos(t0))[0]} ${proj(t0, 2.1, Math.cos(t0))[1]}`} stroke={C.magenta} strokeDasharray="3 4" opacity={0.8} />
-      <circle cx={cc[0]} cy={cc[1]} r={R} stroke="rgba(255,255,255,0.22)" />
-      <path d={`M${cc[0] - R - 8} ${cc[1]}H${cc[0] + R + 8}M${cc[0]} ${cc[1] - R - 8}V${cc[1] + R + 8}`} stroke="rgba(255,255,255,0.12)" />
+      <circle cx={cc[0]} cy={cc[1]} r={R} stroke="var(--border-strong)" />
+      <path d={`M${cc[0] - R - 8} ${cc[1]}H${cc[0] + R + 8}M${cc[0]} ${cc[1] - R - 8}V${cc[1] + R + 8}`} stroke="var(--border)" />
       <path d={`M${cc[0]} ${cc[1]}L${q[0]} ${q[1]}`} stroke={C.gold} strokeWidth={2} />
       <path d={`M${q[0]} ${q[1]}L${q[0]} ${cc[1]}`} stroke={C.cyan} strokeWidth={2} />
       <circle cx={q[0]} cy={q[1]} r={5} fill={C.gold} />
       <circle cx={p[0]} cy={p[1]} r={7} fill={C.gold} />
       <text x={proj(T + 0.9, 0, 0)[0]} y={proj(T + 0.9, 0, 0)[1] + 5} fill={C.x} fontSize={16} fontWeight={700}>t</text>
-      <text x={cc[0] - 40} y={cc[1] + R + 30} fill="#A8B2C1" fontSize={13}>end view: e^(iθ)</text>
+      <text x={cc[0] - 40} y={cc[1] + R + 30} fill="var(--text-2)" fontSize={13}>end view: e^(iθ)</text>
       <text x={proj(T * 0.55, 2.1, 1.4)[0]} y={proj(T * 0.55, 2.1, 1.4)[1] - 10} fill={C.magenta} fontSize={13}>cos t on the back wall</text>
     </svg>
   );

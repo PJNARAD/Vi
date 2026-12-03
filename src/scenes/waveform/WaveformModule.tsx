@@ -1,3 +1,4 @@
+import { useUiColor } from '../../hooks/useUiColor';
 import { useEffect, useMemo, useState } from 'react';
 import { useStore } from 'zustand';
 import { ModuleLayout } from '../../components/layout/ModuleLayout';
@@ -42,6 +43,7 @@ function equationPlain(p: WaveParams) {
 }
 
 export default function WaveformModule() {
+  const uiColor = useUiColor();
   const v = waveParams.use((s) => s);
   const p = useMemo<WaveParams>(() => ({ A: v.A, omega: v.omega, phi: v.phi }), [v.A, v.omega, v.phi]);
   const tMin = v.tMin;
@@ -195,8 +197,8 @@ export default function WaveformModule() {
         rows={[
           { label: 't', value: fmt(time, 3), copy: fmtPlain(time) },
           { label: 'θ = ωt + φ (mod 2π)', value: `${fmt(thetaWrapped, 3)} rad` },
-          { label: <span style={{ color: WAVE_COLORS.sine }}>Y = A·sin θ</span>, value: fmt(P.y, 4), copy: fmtPlain(P.y) },
-          { label: <span style={{ color: WAVE_COLORS.cosine }}>Z = A·cos θ</span>, value: fmt(P.z, 4), copy: fmtPlain(P.z) },
+          { label: <span style={{ color: uiColor(WAVE_COLORS.sine) }}>Y = A·sin θ</span>, value: fmt(P.y, 4), copy: fmtPlain(P.y) },
+          { label: <span style={{ color: uiColor(WAVE_COLORS.cosine) }}>Z = A·cos θ</span>, value: fmt(P.z, 4), copy: fmtPlain(P.z) },
           { label: 'z = A·e^{iθ}', value: `${fmt(z.re, 3)} ${z.im < 0 ? '−' : '+'} ${fmt(Math.abs(z.im), 3)}i` },
           { label: '|z|', value: fmt(Math.hypot(z.re, z.im), 4), hint: 'Always equal to A' },
           { label: "r'(t)", value: `(${fmt(T.x, 2)}, ${fmt(T.y, 2)}, ${fmt(T.z, 2)})` },
@@ -293,8 +295,8 @@ export default function WaveformModule() {
         hover && (
           <div className="hover-tip" style={{ left: hover.x + 14, top: hover.y + 14 }} role="status">
             <div>t = {fmt(hover.t, 3)}</div>
-            <div style={{ color: WAVE_COLORS.sine }}>A·sin = {fmt(sineComponent(hover.t, p), 3)}</div>
-            <div style={{ color: WAVE_COLORS.cosine }}>A·cos = {fmt(cosineComponent(hover.t, p), 3)}</div>
+            <div style={{ color: uiColor(WAVE_COLORS.sine) }}>A·sin = {fmt(sineComponent(hover.t, p), 3)}</div>
+            <div style={{ color: uiColor(WAVE_COLORS.cosine) }}>A·cos = {fmt(cosineComponent(hover.t, p), 3)}</div>
             <div className="dim">click to move the point here</div>
           </div>
         )
