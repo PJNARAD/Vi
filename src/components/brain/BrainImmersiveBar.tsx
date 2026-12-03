@@ -1,3 +1,4 @@
+import { Slider } from '../controls/Controls';
 import { useState } from 'react';
 import { Focus, Info, Minimize2, PanelLeft, RotateCcw, SlidersHorizontal } from 'lucide-react';
 import { useBrainStore } from '../../services/brain/brainSelectionService';
@@ -23,7 +24,7 @@ export function BrainImmersiveBar({ atlasActive, infoActive, onToggleAtlas, onTo
     cortical.reduce((acc, lid) => acc + (state.layerOpacity[lid] ?? 1), 0) / cortical.length;
 
   return (
-    <div className="brain-immersive-bar" role="toolbar" aria-label="Immersive brain controls">
+    <div className={`brain-immersive-bar ${opacityOpen ? 'brain-immersive-bar--open' : ''}`} role="toolbar" aria-label="Immersive brain controls">
       <button
         type="button"
         className={`icon-btn ${atlasActive ? 'is-active' : ''}`}
@@ -60,18 +61,9 @@ export function BrainImmersiveBar({ atlasActive, infoActive, onToggleAtlas, onTo
         </button>
         {opacityOpen && (
           <div className="brain-immersive-pop" role="dialog" aria-label="Opacity controls">
-            <label className="brain-range">
-              Cortical peel <output>{Math.round(avg * 100)}%</output>
-              <input
-                aria-label="Cortical peel opacity (immersive)"
-                type="range"
-                min="0"
-                max="1"
-                step="0.05"
-                value={Number(avg.toFixed(2))}
-                onChange={e => state.setCorticalPeel(+e.target.value)}
-              />
-            </label>
+            <div className="brain-range"><Slider label="Cortical peel opacity (immersive)" value={Number(avg.toFixed(2))}
+              min={0} max={1} step={0.05} onChange={value => state.setCorticalPeel(value)}
+              format={value => `${Math.round(value * 100)}%`} /></div>
             <label className="brain-check">
               <input
                 type="checkbox"

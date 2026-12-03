@@ -1,3 +1,4 @@
+import { Slider } from '../controls/Controls';
 import { useState } from 'react';
 import { Layers, RotateCcw } from 'lucide-react';
 import { useBrainStore } from '../../services/brain/brainSelectionService';
@@ -132,20 +133,11 @@ export function BrainToolbar({ intersections }: { intersections: string[] }) {
             </button>
           </div>
 
-          <label className="brain-range">
-            {state.slice.axis === 'sagittal' ? 'R' : state.slice.axis === 'coronal' ? 'A' : 'S'} coordinate{' '}
-            <output>{(state.slice.position * 60).toFixed(0)} mm · atlas RAS origin</output>
-            <input
-              aria-label="Slice position"
-              disabled={state.slice.axis === 'none'}
-              type="range"
-              min="-2"
-              max="2"
-              step="0.01"
-              value={state.slice.position}
-              onChange={e => state.setSlice({ position: +e.target.value })}
-            />
-          </label>
+          <div className="brain-range"><Slider label="Slice position" value={state.slice.position * 60}
+            min={-120} max={120} step={0.6} unit="mm" disabled={state.slice.axis === 'none'}
+            onChange={value => state.setSlice({ position: value / 60 })} />
+            <small className="dim">Atlas RAS origin · {state.slice.axis === 'sagittal' ? 'R' : state.slice.axis === 'coronal' ? 'A' : 'S'} coordinate</small>
+          </div>
           <p className="brain-muted">
             {state.slice.mode === 'cutaway'
               ? 'Real 3D triangle clipping across all 149 cortical, subcortical, ventricular, and tract surfaces.'

@@ -1,4 +1,5 @@
 import { Component, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Loader2 } from 'lucide-react';
 import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
 import {
@@ -30,6 +31,7 @@ import {
   sampleVolumeAtWorld,
   slicePlane,
   type BrainAsset,
+  type BrainLoadProgress,
   type ReferenceVolume,
 } from '../../services/brain/brainModelLoader';
 import { structureAppearance, useBrainStore } from '../../services/brain/brainSelectionService';
@@ -363,18 +365,21 @@ function PathwayPulses() {
 function VolumeSlicePlane({ onHover }: { onHover(text: string | null): void }) {
   const slice = useBrainStore(s => s.slice);
   const [volume, setVolume] = useState<ReferenceVolume | null>(null);
+  const [volumeError, setVolumeError] = useState('');
+  const [volumeAttempt, setVolumeAttempt] = useState(0);
   const active = slice.axis !== 'none' && slice.mode !== 'cutaway';
 
   useEffect(() => {
     if (!active) return;
     const abort = new AbortController();
+    setVolumeError('');
     loadReferenceVolume(abort.signal)
       .then(vol => {
         if (!abort.signal.aborted) setVolume(vol);
       })
-      .catch(() => {});
+      .catch(error => { if (!abort.signal.aborted) setVolumeError((error as Error).message); });
     return () => abort.abort();
-  }, [active]);
+  }, [active, volumeAttempt]);
 
   const sliceData = useMemo(() => {
     if (!active || !volume || slice.axis === 'none' || slice.mode === 'cutaway') return null;
@@ -400,6 +405,11 @@ function VolumeSlicePlane({ onHover }: { onHover(text: string | null): void }) {
     };
   }, [sliceData]);
 
+  if (active && !volume) return <Html center><div className="volume-loading">
+    {volumeError ? <><p role="alert">MRI cross-section could not be loaded: {volumeError}</p>
+      <button className="btn" onClick={() => setVolumeAttempt(n => n + 1)}>Retry MRI volume</button></> :
+      <p role="status"><Loader2 className="spin" size={16} aria-hidden /> Loading reference MRI cross-section…</p>}
+  </div></Html>;
   if (!sliceData || slice.axis === 'none') return null;
 
   const rotation: [number, number, number] =
@@ -482,6 +492,8 @@ function LandmarkPins3D() {
 export function BrainCanvas({ onIntersections }: { onIntersections(ids: string[]): void }) {
   const [asset, setAsset] = useState<BrainAsset | null>(null);
   const [error, setError] = useState('');
+  const [stage, setStage] = useState('Starting anatomy download…');
+  const [progress, setProgress] = useState<BrainLoadProgress>({ loaded: 0, total: null, completedDownloads: 0 });
   const [attempt, setAttempt] = useState(0);
   const [hoverText, setHoverText] = useState<string | null>(null);
   const status = useRuntimeStore(s => s.renderer);
@@ -501,7 +513,10 @@ export function BrainCanvas({ onIntersections }: { onIntersections(ids: string[]
     setError('');
     setAsset(null);
     setLost(false);
-    loadBrainAsset(abort.signal)
+    setStage('Starting anatomy download…');
+    setProgress({ loaded: 0, total: null, completedDownloads: 0 });
+    loadBrainAsset(abort.signal, message => { if (!abort.signal.aborted) setStage(message); },
+      p => { if (!abort.signal.aborted) setProgress(p); })
       .then(result => {
         loaded = result;
         if (abort.signal.aborted) result.dispose();
@@ -557,8 +572,16 @@ export function BrainCanvas({ onIntersections }: { onIntersections(ids: string[]
     );
   if (!asset)
     return (
-      <div className="brain-state" role="status">
-        Loading 149 cortical, subcortical, cerebellar &amp; pathway structures…
+      <div className="brain-state asset-loading" aria-busy="true">
+        <Loader2 className="spin" size={28} aria-hidden />
+        <h3>Loading Brain Anatomy</h3>
+        <p role="status">{stage}</p>
+        <progress aria-label="Anatomy download" max={progress.total ?? 1}
+          value={progress.total && progress.completedDownloads < 2 ? Math.min(progress.loaded, progress.total) : undefined} />
+        <p className="asset-loading__bytes">{(progress.loaded / 1048576).toFixed(1)} MB received
+          {progress.total !== null && ` of ${(progress.total / 1048576).toFixed(1)} MB`}
+          {' · '}{progress.completedDownloads}/2 files downloaded</p>
+        <small>Large 3D assets can take a moment on mobile connections. You can still browse anatomy and read structure information.</small>
       </div>
     );
 

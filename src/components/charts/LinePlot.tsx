@@ -1,4 +1,6 @@
 import { useMemo } from 'react';
+import { useSettingsStore } from '../../store/useSettingsStore';
+import { colorOnWhite } from '../../utils/contrast';
 
 export interface Series {
   points: Array<[number, number]>;
@@ -52,6 +54,8 @@ const fmtTick = (v: number) => {
 
 /** Lightweight, accessible SVG line chart for 2D companion plots. */
 export function LinePlot({ series, xRange, yRange, height = 150, xLabel, yLabel, bands, vlines, title, logY }: LinePlotProps) {
+  const light = useSettingsStore(s => s.appearance === 'white');
+  const plotColor = (color: string) => light ? colorOnWhite(color) : color;
   const pad = { l: 38, r: 8, t: 8, b: 22 };
   const H = height;
   const yr = useMemo<[number, number]>(() => {
@@ -102,11 +106,11 @@ export function LinePlot({ series, xRange, yRange, height = 150, xLabel, yLabel,
         <title>{title}</title>
         <rect x={pad.l} y={pad.t} width={W - pad.l - pad.r} height={H - pad.t - pad.b} fill="rgba(255,255,255,0.02)" />
         {bands?.map((b, i) => (
-          <rect key={i} x={sx(Math.max(b.from, xRange[0]))} y={pad.t} width={Math.max(0, sx(Math.min(b.to, xRange[1])) - sx(Math.max(b.from, xRange[0])))} height={H - pad.t - pad.b} fill={b.color} fillOpacity={0.14} />
+          <rect key={i} x={sx(Math.max(b.from, xRange[0]))} y={pad.t} width={Math.max(0, sx(Math.min(b.to, xRange[1])) - sx(Math.max(b.from, xRange[0])))} height={H - pad.t - pad.b} fill={plotColor(b.color)} fillOpacity={0.14} />
         ))}
         {yt.map((v) => (
           <g key={`y${v}`}>
-            <line x1={pad.l} x2={W - pad.r} y1={sy(logY ? Math.pow(10, v) : v)} y2={sy(logY ? Math.pow(10, v) : v)} stroke="rgba(255,255,255,0.07)" />
+            <line x1={pad.l} x2={W - pad.r} y1={sy(logY ? Math.pow(10, v) : v)} y2={sy(logY ? Math.pow(10, v) : v)} stroke="var(--border)" />
             <text x={pad.l - 4} y={sy(logY ? Math.pow(10, v) : v) + 3} textAnchor="end" className="plot__tick">
               {logY ? `1e${v.toFixed(0)}` : fmtTick(v)}
             </text>
@@ -114,16 +118,16 @@ export function LinePlot({ series, xRange, yRange, height = 150, xLabel, yLabel,
         ))}
         {xt.map((v) => (
           <g key={`x${v}`}>
-            <line y1={pad.t} y2={H - pad.b} x1={sx(v)} x2={sx(v)} stroke="rgba(255,255,255,0.05)" />
+            <line y1={pad.t} y2={H - pad.b} x1={sx(v)} x2={sx(v)} stroke="var(--border)" />
             <text x={sx(v)} y={H - pad.b + 12} textAnchor="middle" className="plot__tick">
               {fmtTick(v)}
             </text>
           </g>
         ))}
-        {!logY && yr[0] < 0 && yr[1] > 0 && <line x1={pad.l} x2={W - pad.r} y1={sy(0)} y2={sy(0)} stroke="rgba(255,255,255,0.25)" />}
-        {vlines?.map((l, i) => <line key={i} x1={sx(l.x)} x2={sx(l.x)} y1={pad.t} y2={H - pad.b} stroke={l.color} strokeDasharray="3 3" />)}
+        {!logY && yr[0] < 0 && yr[1] > 0 && <line x1={pad.l} x2={W - pad.r} y1={sy(0)} y2={sy(0)} stroke="var(--border-strong)" />}
+        {vlines?.map((l, i) => <line key={i} x1={sx(l.x)} x2={sx(l.x)} y1={pad.t} y2={H - pad.b} stroke={plotColor(l.color)} strokeDasharray="3 3" />)}
         {paths.map((d, i) => (
-          <path key={i} d={d} fill="none" stroke={series[i].color} strokeWidth={series[i].width ?? 1.6} strokeDasharray={series[i].dashed ? '4 3' : undefined} strokeLinejoin="round" />
+          <path key={i} d={d} fill="none" stroke={plotColor(series[i].color)} strokeWidth={series[i].width ?? 1.6} strokeDasharray={series[i].dashed ? '4 3' : undefined} strokeLinejoin="round" />
         ))}
         {xLabel && (
           <text x={W - pad.r} y={H - 2} textAnchor="end" className="plot__axis">
@@ -139,13 +143,13 @@ export function LinePlot({ series, xRange, yRange, height = 150, xLabel, yLabel,
       <figcaption className="plot__legend">
         {series.map((s) => (
           <span key={s.label}>
-            <i style={{ background: s.color }} />
+            <i style={{ background: plotColor(s.color) }} />
             {s.label}
           </span>
         ))}
         {bands?.filter((b) => b.label).map((b) => (
           <span key={b.label}>
-            <i style={{ background: b.color }} />
+            <i style={{ background: plotColor(b.color) }} />
             {b.label}
           </span>
         ))}
@@ -155,6 +159,8 @@ export function LinePlot({ series, xRange, yRange, height = 150, xLabel, yLabel,
 }
 
 export function BarChart({ values, labels, color, title, height = 110, highlightUpTo }: { values: number[]; labels: string[]; color: string; title: string; height?: number; highlightUpTo?: number }) {
+  const light = useSettingsStore(s => s.appearance === 'white');
+  const displayColor = light ? colorOnWhite(color) : color;
   const max = Math.max(...values.map(Math.abs), 1e-12);
   const W2 = 320;
   const pad = { l: 8, r: 8, t: 6, b: 18 };
@@ -168,7 +174,7 @@ export function BarChart({ values, labels, color, title, height = 110, highlight
           const active = highlightUpTo === undefined || i <= highlightUpTo;
           return (
             <g key={i}>
-              <rect x={pad.l + i * bw + bw * 0.15} y={height - pad.b - h} width={bw * 0.7} height={h} fill={color} opacity={active ? 0.9 : 0.25} rx={1.5} />
+              <rect x={pad.l + i * bw + bw * 0.15} y={height - pad.b - h} width={bw * 0.7} height={h} fill={displayColor} opacity={active ? 0.9 : 0.25} rx={1.5} />
               {(values.length <= 16 || i % Math.ceil(values.length / 16) === 0) && (
                 <text x={pad.l + i * bw + bw / 2} y={height - 5} textAnchor="middle" className="plot__tick">
                   {labels[i]}

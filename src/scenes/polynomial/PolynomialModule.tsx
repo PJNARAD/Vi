@@ -1,3 +1,4 @@
+import { useUiColor } from '../../hooks/useUiColor';
 import { useMemo, useState } from 'react';
 import { ModuleLayout } from '../../components/layout/ModuleLayout';
 import { NumberField, Section, Segmented, Slider, Toggle } from '../../components/controls/Controls';
@@ -29,6 +30,7 @@ const cplxText = (z: Complex, d = 3) => formatComplex(z, d);
 const KIND_TEX = ['', 'sum', 'sum of pairwise products', 'sum of triple products', 'sum of 4-fold products', 'product'];
 
 export default function PolynomialModule() {
+  const uiColor = useUiColor();
   const v = polyParams.use((s) => s);
   const set = polyParams.set;
   const adaptive = useRuntimeStore((s) => s.adaptiveScale);
@@ -221,7 +223,7 @@ export default function PolynomialModule() {
               const real = isReal(r, 1e-6);
               return (
                 <tr key={i} className={sel === i ? 'is-active' : ''} onClick={() => setSelected(i)}>
-                  <td style={{ color: real ? POLY_COLORS.real : POLY_COLORS.complex }}>r{sub(i + 1)}</td>
+                  <td style={{ color: uiColor(real ? POLY_COLORS.real : POLY_COLORS.complex) }}>r{sub(i + 1)}</td>
                   <td className="mono">{cplxText(r, 4)}</td>
                   <td>{real ? 'real' : 'complex'}</td>
                   <td>{g?.multiplicity ?? 1}</td>
@@ -247,7 +249,7 @@ export default function PolynomialModule() {
         <Tex block tex={`e_{${k}} = (-1)^{${k}}\\frac{a_{${deg - k}}}{a_{${deg}}}`} />
         <dl>
           <div className="readout__row tone-accent"><dt>from roots</dt><dd className="mono">{cplxText(vk.fromRoots, 6)}</dd></div>
-          <div className="readout__row"><dt style={{ color: POLY_COLORS.expected }}>from coefficients</dt><dd className="mono">{cplxText(vk.fromCoefficients, 6)}</dd></div>
+          <div className="readout__row"><dt style={{ color: uiColor(POLY_COLORS.expected) }}>from coefficients</dt><dd className="mono">{cplxText(vk.fromCoefficients, 6)}</dd></div>
           <div className={`readout__row ${vk.error < 1e-9 * Math.max(1, abs(vk.fromRoots)) ? 'tone-ok' : 'tone-warn'}`}><dt>|difference|</dt><dd className="mono">{vk.error.toExponential(2)}</dd></div>
         </dl>
         <table className="table" style={{ marginTop: 6 }}>
@@ -299,7 +301,7 @@ export default function PolynomialModule() {
         <Section title="Roots">
           {v.roots.slice(0, deg).map((r, i) => (
             <div key={i} className={`root-row ${sel === i ? 'is-active' : ''}`} onFocus={() => setSelected(i)}>
-              <span className="root-row__name" style={{ color: isReal(r, 1e-6) ? POLY_COLORS.real : POLY_COLORS.complex }}>r{sub(i + 1)}</span>
+              <span className="root-row__name" style={{ color: uiColor(isReal(r, 1e-6) ? POLY_COLORS.real : POLY_COLORS.complex) }}>r{sub(i + 1)}</span>
               <NumberField ariaLabel={`Real part of root ${i + 1}`} value={r.re} step={0.05} min={-D} max={D} onChange={(re) => editRoot(i, { re, im: r.im })} />
               <span className="unit">+</span>
               <NumberField ariaLabel={`Imaginary part of root ${i + 1}`} value={r.im} step={0.05} min={-D} max={D} onChange={(im) => editRoot(i, { re: r.re, im })} />

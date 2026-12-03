@@ -28,7 +28,8 @@ export async function captureScreenshot(): Promise<Blob> {
   out.height = h;
   const ctx = out.getContext('2d');
   if (!ctx) throw new Error('2D canvas is not available for composing the screenshot.');
-  ctx.fillStyle = '#090A0F';
+  // Match the selected appearance, including a genuinely white PNG backdrop.
+  ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || '#060A0D';
   ctx.fillRect(0, 0, w, h);
   let x = 0;
   for (const c of canvases) {

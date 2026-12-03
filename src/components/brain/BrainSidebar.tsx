@@ -1,3 +1,4 @@
+import { Slider } from '../controls/Controls';
 import { useMemo, useState } from 'react';
 import { Bookmark, Crosshair, Eye, EyeOff, FlaskConical, Play, Search, Sparkles, Trash2 } from 'lucide-react';
 import {
@@ -350,18 +351,9 @@ export function BrainSidebar({ tab, setTab }: { tab: BrowserTab; setTab(tab: Bro
             </div>
 
             <section className="brain-layer">
-              <label className="brain-range">
-                Cortical peel (all 6 lobes) <output>{Math.round(avgCorticalOpacity * 100)}%</output>
-                <input
-                  aria-label="Cortical peel opacity"
-                  type="range"
-                  min="0"
-                  max="1"
-                  step="0.05"
-                  value={Number(avgCorticalOpacity.toFixed(2))}
-                  onChange={e => state.setCorticalPeel(+e.target.value)}
-                />
-              </label>
+              <div className="brain-range"><Slider label="Cortical peel opacity" value={Number(avgCorticalOpacity.toFixed(2))}
+                min={0} max={1} step={0.05} onChange={value => state.setCorticalPeel(value)}
+                format={value => `${Math.round(value * 100)}%`} /></div>
               <label className="brain-check">
                 <input
                   type="checkbox"
@@ -400,18 +392,9 @@ export function BrainSidebar({ tab, setTab }: { tab: BrowserTab; setTab(tab: Bro
                   <i style={{ background: layer.color }} />
                   {layer.name}
                 </label>
-                <label className="brain-range">
-                  Opacity <output>{Math.round((state.layerOpacity[layer.id] ?? 1) * 100)}%</output>
-                  <input
-                    aria-label={`${layer.name} opacity`}
-                    type="range"
-                    min="0"
-                    max="1"
-                    step="0.05"
-                    value={state.layerOpacity[layer.id] ?? 1}
-                    onChange={e => state.setLayer(layer.id, { opacity: +e.target.value })}
-                  />
-                </label>
+                <div className="brain-range"><Slider label={`${layer.name} opacity`} value={state.layerOpacity[layer.id] ?? 1}
+                  min={0} max={1} step={0.05} onChange={value => state.setLayer(layer.id, { opacity: value })}
+                  format={value => `${Math.round(value * 100)}%`} /></div>
                 <div className="brain-actions">
                   <button
                     className="btn btn--small btn--ghost"

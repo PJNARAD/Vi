@@ -30,7 +30,8 @@ export interface SliderProps {
 export function Slider({ label, value, min, max, step = 0.01, onChange, unit, tip, format, disabled, input = true, defaultValue, testId }: SliderProps) {
   const id = useId();
   const [draft, setDraft] = useState<string | null>(null);
-  const shown = format ? format(value) : String(Number(value.toFixed(6)));
+  const numeric = String(Number(value.toFixed(6)));
+  const shown = format ? format(value) : numeric;
   const commit = (raw: string) => {
     setDraft(null);
     const v = Number(raw);
@@ -49,11 +50,15 @@ export function Slider({ label, value, min, max, step = 0.01, onChange, unit, ti
             <input
               className="num-input"
               aria-label={`${typeof label === 'string' ? label : 'value'} (number)`}
+              type="number"
               inputMode="decimal"
-              value={draft ?? shown}
+              min={min}
+              max={max}
+              step={step}
+              value={draft ?? numeric}
               disabled={disabled}
               onChange={(e) => setDraft(e.target.value)}
-              onBlur={(e) => commit(e.target.value)}
+              onBlur={(e) => { if (draft !== null) commit(e.target.value); }}
               onKeyDown={(e) => {
                 if (e.key === 'Enter') commit((e.target as HTMLInputElement).value);
                 if (e.key === 'Escape') setDraft(null);
@@ -62,6 +67,7 @@ export function Slider({ label, value, min, max, step = 0.01, onChange, unit, ti
           ) : (
             <output htmlFor={id}>{shown}</output>
           )}
+          {input && format && shown !== numeric && <output className="slider__formatted" htmlFor={id}>{shown}</output>}
           {unit && <span className="unit">{unit}</span>}
           {defaultValue !== undefined && Math.abs(value - defaultValue) > 1e-12 && (
             <button className="icon-btn icon-btn--xs" onClick={() => onChange(defaultValue)} aria-label="Reset to default" title="Reset to default">
@@ -80,7 +86,7 @@ export function Slider({ label, value, min, max, step = 0.01, onChange, unit, ti
         value={value}
         disabled={disabled}
         style={{ ['--pct' as string]: `${pct}%` }}
-        onChange={(e) => onChange(Number(e.target.value))}
+        onChange={(e) => { setDraft(null); onChange(Number(e.target.value)); }}
       />
     </div>
   );
@@ -169,6 +175,7 @@ export function NumberField({ label, value, onChange, step = 0.1, min, max, widt
         id={id}
         className="num-input"
         type="number"
+        inputMode="decimal"
         aria-label={ariaLabel}
         step={step}
         min={min}
@@ -181,7 +188,10 @@ export function NumberField({ label, value, onChange, step = 0.1, min, max, widt
           if (e.target.value.trim() !== '' && Number.isFinite(v) && (min === undefined || v >= min) && (max === undefined || v <= max)) onChange(v);
         }}
         onBlur={(e) => commit(e.target.value)}
-        onKeyDown={(e) => e.key === 'Enter' && commit((e.target as HTMLInputElement).value)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') commit((e.target as HTMLInputElement).value);
+          if (e.key === 'Escape') setDraft(null);
+        }}
       />
     </span>
   );
