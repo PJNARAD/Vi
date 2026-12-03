@@ -246,18 +246,19 @@ export function App() {
     if (!isMobile) setDrawer(false);
   }, [isMobile]);
   const Page = MODULES[module].component;
+  const telecomImmersive = module === 'telecom';
   return (
-    <div className={`app ${collapsed && !isMobile ? 'app--collapsed' : ''} ${reducedMotion ? 'app--reduced-motion' : ''}`}>
+    <div className={`app ${telecomImmersive ? 'app--telecom' : ''} ${collapsed && !isMobile ? 'app--collapsed' : ''} ${reducedMotion ? 'app--reduced-motion' : ''}`}>
       <a className="skip-link" href="#main">
         Skip to content
       </a>
-      {!isMobile && (
+      {!isMobile && !telecomImmersive && (
         <aside className="sidebar">
           <Brand />
           <Nav />
         </aside>
       )}
-      {isMobile && drawer && (
+      {isMobile && drawer && !telecomImmersive && (
         <div className="drawer">
           <div className="drawer__backdrop" onClick={() => setDrawer(false)} />
           <div className="drawer__panel" ref={drawerRef} role="dialog" aria-modal="true" aria-label="Navigation">
@@ -272,7 +273,7 @@ export function App() {
         </div>
       )}
       <div className="app__main">
-        <TopBar onMenu={() => setDrawer(true)} onSearch={() => setSearchOpen(true)} onShortcuts={() => setShortcutsOpen(true)} />
+        {!telecomImmersive && <TopBar onMenu={() => setDrawer(true)} onSearch={() => setSearchOpen(true)} onShortcuts={() => setShortcutsOpen(true)} />}
         <main id="main" className="app__content" tabIndex={-1}>
           <PageBoundary key={`${module}-${nav}`} name={MODULES[module].title}>
             <Suspense

@@ -18,6 +18,8 @@ import { AxisGizmo, type GizmoHandle } from './AxisGizmo';
 import { AXIS_COLORS } from './colors';
 
 export interface ViewportProps {
+  /** Device clipping currently uses the WebGL material clipping path; other modules stay automatic. */
+  rendererMode?: 'auto' | 'webgl';
   mapping: AxisMapping;
   bounds: Bounds;
   presets?: CameraPreset[];
@@ -144,7 +146,7 @@ function CanvasServices({ id, onContextLost }: { id: string; onContextLost: () =
   return null;
 }
 
-export function Viewport({ mapping, bounds, presets, axes, follow, children, overlay, ariaLabel, badge, onPointerMissed, primary = true, gizmoLabels }: ViewportProps) {
+export function Viewport({ mapping, bounds, presets, axes, follow, children, overlay, ariaLabel, badge, onPointerMissed, primary = true, gizmoLabels, rendererMode = 'auto' }: ViewportProps) {
   const id = useId();
   const rendererPreference = useSettingsStore((s) => s.rendererPreference);
   const quality = useSettingsStore((s) => s.quality);
@@ -162,7 +164,7 @@ export function Viewport({ mapping, bounds, presets, axes, follow, children, ove
 
   const profile = qualityProfile(quality === 'auto' ? 'high' : quality);
   const dpr: number | [number, number] = quality === 'auto' && adaptiveDpr ? adaptiveDpr : profile.dpr;
-  const useWebGPU = status.checked && shouldUseWebGPU(rendererPreference);
+  const useWebGPU = rendererMode !== 'webgl' && status.checked && shouldUseWebGPU(rendererPreference);
   const allPresets = useMemo(() => presets ?? defaultPresets(mapping), [presets, mapping]);
 
   const glFactory = useCallback(

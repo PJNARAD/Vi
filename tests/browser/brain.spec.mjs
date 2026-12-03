@@ -154,7 +154,8 @@ test('UI search, deep anatomy, unavailable scope notes, 3-level explanations, la
   await frame(page);
   await page.screenshot({ path: 'test-results/brain-glass-subcortex.png' });
   await page.getByLabel('Occipital cortical parcels', { exact: true }).uncheck();
-  await page.getByLabel('Temporal cortical parcels opacity').fill('0.5');
+  await page.getByRole('spinbutton', { name: 'Temporal cortical parcels opacity (number)', exact: true }).fill('0.5');
+  await page.getByRole('spinbutton', { name: 'Temporal cortical parcels opacity (number)', exact: true }).press('Enter');
 
   // Guided tours, bookmarks & circuits
   await page.getByRole('button', { name: 'networks', exact: true }).first().click();
@@ -281,7 +282,7 @@ test('mobile sheets preserve viewport; route cycles dispose all 149 GPU geometri
   await expect(page.locator('.brain-info')).toBeVisible();
   await expect(page.locator('.brain-canvas canvas')).toBeVisible();
   await page.locator('.brain-mobile-tabs').getByRole('button', { name: 'layers' }).click();
-  await expect(page.getByLabel('Temporal cortical parcels opacity')).toBeVisible();
+  await expect(page.getByRole('slider', { name: 'Temporal cortical parcels opacity', exact: true })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.screenshot({ path: 'test-results/brain-mobile.png' });
 
