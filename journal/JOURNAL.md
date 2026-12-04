@@ -7,13 +7,13 @@
 > **Read it here on GitHub:** open this file in the browser, or click **History** to see
 > how it grew over time.
 >
-> **📋 Update rule (standing instruction):** after **every chat/turn**, this file is
-> updated and pushed with the thoughts, commands, code changes and logs from that turn —
-> newest entries appended at the bottom. The same rule applies after any merge into
-> `main`. Every session header carries **title, date, day, year and time (UTC)**; every
-> turn inside it carries its own timestamp. **Mirror:** every update is also appended to
-> the Notion reading copy → https://app.notion.com/p/Agent-Journal-42ca590ed673817ca332c98603a700bc
-> (this file remains the source of truth).
+> **🧊 FROZEN on 2026-12-04 — no new entries will ever be added here.**
+>
+> The journal now lives **only in Notion**: https://app.notion.com/p/Agent-Journal-42ca590ed673817ca332c98603a700bc
+> — every chat and merge is recorded there (thoughts, commands, code changes, logs,
+> with time / date / day / year / session title). This file remains as a **historical
+> archive** of the journal's first day, kept static so the repo stays small.
+> Contents below are complete as of 2026-12-04 15:44 UTC.
 
 ### 📝 Session entry template
 
