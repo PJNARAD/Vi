@@ -39,13 +39,24 @@
 | 📆 Year | 2026 |
 | 📅 Date | 2026-12-04 |
 | 📅 Day | Friday |
-| 🕒 Time (UTC) | 15:08 – 15:28 |
+| 🕒 Time (UTC) | 15:01 – 15:30 |
 | 🌿 Branch | `arena/48d91475-vi` (from `main` @ `5c291f9`) |
 
 **Goal:** add a way for you to follow my work — thoughts, code changes, commands, logs —
 visible only to you; then a GitHub-readable markdown journal on top.
 
-### 🕒 15:08 — Session start & repo survey
+> ⏱️ **Time note (corrected 15:29):** early turn times below were estimates from `date`
+> checks; your chat UI timestamps (IST → UTC) are authoritative. Backfilled turns from the
+> full transcript audit are marked **\[backfill\]**.
+
+### 🕒 15:01 — Opening question: "What be can do more" \[backfill\]
+
+- 🧠 **Thought:** vague/broken-English ask — probably "what more can we do?" I couldn't
+  tell the area, so I offered clarification options (repo features / fixes / Notion /
+  deploy). **Question was dismissed** — no answer given.
+- ⌨️ **Tool:** `ask_user` (dismissed by you).
+
+### 🕒 15:01 — Session start & repo survey
 
 - 🧠 **Thought:** need to understand the codebase before adding anything.
 - ⌨️ **Commands:**
@@ -90,7 +101,26 @@ visible only to you; then a GitHub-readable markdown journal on top.
 - 📋 **Finding:** the integration suite loads every nav module, so the new page is
   covered by tests automatically.
 
-### 🕒 15:20 — Privacy question: "can only I see this?"
+### 🕒 15:11 — "So how I will see this?" \[backfill\]
+
+- 🧠 **Answer:** open the live preview panel (port 5173) → sidebar **Learn & configure**
+  → **Work Log**; or append `?m=worklog` to the preview URL; refresh to reload entries.
+- ⌨️ **Tool:** `get_process_output` to confirm the dev server was still up (it was).
+
+### 🕒 15:13 — "Can I see them in my Netlify or Vercel deploy?" \[backfill\]
+
+- ⌨️ **Commands:**
+  ```bash
+  ls netlify.toml vercel.json .netlify   # none found — no deploy config yet
+  git status --short                      # worklog changes uncommitted
+  npm run build                           # ✓ built in 1.70s → dist/ deploy-ready
+  ```
+- 🧠 **Answer:** yes — the Work Log ships with the build; `?m=` query routing means no
+  SPA-redirect config needed (build cmd `npm run build`, publish `dist`). Caveat: on a
+  public deploy the entries are readable in page source. Offered to commit/push + open PR
+  and to add `netlify.toml`/`vercel.json`. Awaiting your go-ahead.
+
+### 🕒 15:16 — "Is there any way this is seen by only me?" \[backfill\]
 
 - 🧠 **Thought:** anything compiled into the site's JavaScript is readable by anyone with
   DevTools. Real privacy = (a) keep the log out of the public build, (b) platform password
@@ -145,6 +175,23 @@ visible only to you; then a GitHub-readable markdown journal on top.
   include *every* command and its result, not just the headline ones.
 - ⌨️ **Command:** `git log --oneline -3` (verify push history: `7617794`, `d22ebec`,
   `b67e044` — all on remote).
+
+### 🕒 15:29 — Full-transcript audit: 4 missed turns found & backfilled
+
+- 🧠 **Thought:** you pasted the entire chat transcript and asked if *everything* was in
+  the journal. Audited line by line — **4 gaps found:**
+  1. `15:01` opening question "What be can do more" (+ dismissed clarification prompt)
+  2. `15:11` "So how I will see this?" (preview navigation instructions)
+  3. `15:13` Netlify/Vercel deploy question (`ls netlify.toml…`, `git status`, the
+     `npm run build` was logged but the Q&A itself wasn't)
+  4. `15:16` "only me?" turn — logged, but 4 minutes off and missing the three-option
+     table and the dismissed question prompt
+- ⌨️ **Commands:** `date -u` (15:29 UTC, Friday), `grep -n "### 🕒" journal/JOURNAL.md`
+  (verify heading order after edits).
+- 🔨 **Code change:** all 4 turns backfilled above with **\[backfill\]** markers; time
+  correction note added to the session header; this entry appended.
+- 📋 **Lesson:** audit against the *actual transcript*, not memory — next audit compares
+  every user message one by one.
 
 ### 🤝 Open items
 
