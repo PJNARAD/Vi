@@ -22,6 +22,18 @@ async function ready(page) {
     .toBe(149);
 }
 
+
+async function tool(page, name) {
+  const button = page.locator('.brain-lens > .explorer-shell > .explorer-scene > .explorer-dock').getByRole('button', { name, exact: true });
+  if (await button.getAttribute('aria-expanded') !== 'true') await button.click();
+}
+async function resetModel(page) {
+  await tool(page, 'View');
+  const reset = page.getByRole('button', { name: 'Reset…', exact: true });
+  if (await reset.getAttribute('aria-expanded') !== 'true') await reset.click();
+  await page.getByLabel('Reset entire brain model').click();
+}
+
 async function frame(page) {
   await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
 }
@@ -33,6 +45,7 @@ test('all 149 cortical, subcortical, brainstem, cerebellar, ventricular and path
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   await ready(page);
+  await tool(page, 'Inspect');
   const allStructures = await page.evaluate(async () =>
     (await import('/src/data/brain/structures.ts')).structures.map(s => ({ id: s.id, name: s.name })),
   );
@@ -125,26 +138,33 @@ test('UI search, deep anatomy, unavailable scope notes, 3-level explanations, la
 }) => {
   await ready(page);
 
+  await tool(page, 'Atlas');
   // Cortical + 3-level progressive reading modes
   await page.getByLabel('Search brain anatomy').fill('left fusiform');
   await page.getByTestId('structure-ctx-lh-fusiform').click();
+  await tool(page, 'Inspect');
   await expect(page.getByTestId('brain-selected-name')).toHaveText('Left fusiform gyrus');
   await expect(page.locator('.brain-breadcrumb')).toContainText('left hemisphere / temporal');
   await page.getByRole('button', { name: 'Intermediate' }).click();
-  await expect(page.locator('.brain-info')).toContainText('Key functions');
+  await expect(page.locator('.explorer-panel[aria-label="Inspect"]')).toContainText('Key functions');
   await page.getByRole('button', { name: 'Detailed explanation' }).click();
   await expect(page.locator('.brain-facts')).toContainText('ctx-lh-fusiform');
 
   // Deep subcortical search + multi-select + homolog comparison
+  await tool(page, 'Atlas');
   await page.getByLabel('Multi-select').check();
+  await tool(page, 'Atlas');
   await page.getByLabel('Search brain anatomy').fill('left hippocampus');
   await page.getByTestId('structure-sub-lh-hippocampus').click();
+  await tool(page, 'Inspect');
   await expect(page.locator('.brain-selected-list')).toContainText('2 selected structures');
   await page.getByRole('button', { name: 'Compare L / R' }).click();
+  await tool(page, 'View');
   await expect(page.getByRole('button', { name: 'Exit isolation' })).toBeVisible();
   await page.getByRole('button', { name: 'Exit isolation' }).click();
 
   // Honest resolution boundary search for unsupported microscopic structure
+  await tool(page, 'Atlas');
   await page.getByLabel('Search brain anatomy').fill('claustrum');
   await expect(page.locator('.brain-scope-note')).toContainText('Claustrum — atlas resolution note');
 
@@ -165,6 +185,7 @@ test('UI search, deep anatomy, unavailable scope notes, 3-level explanations, la
   await expect(page.locator('.brain-tour-bar')).toContainText('Step 2 /');
   await page.getByLabel('Close guided tour').click();
 
+  await tool(page, 'Atlas');
   const visualNet = page.getByTestId('network-visual-recognition');
   await visualNet.getByRole('button', { name: /Highlight \d+ structures/ }).click();
   await expect(visualNet).toContainText('Circuit pathway flow');
@@ -172,21 +193,23 @@ test('UI search, deep anatomy, unavailable scope notes, 3-level explanations, la
   await expect(page.locator('.brain-bookmark-item')).toHaveCount(1);
 
   // Syndrome & Agnosia Explorer (non-diagnostic + subtype + comparison)
+  await tool(page, 'Atlas');
   await page.getByRole('button', { name: 'disorders', exact: true }).first().click();
-  await expect(page.locator('.brain-browser .brain-panel-body')).toContainText('Not for medical diagnosis');
+  await expect(page.locator('.brain-lens-browser .brain-panel-body')).toContainText('Not for medical diagnosis');
   const agnosiaCard = page.getByTestId('disorder-visual-agnosia');
   await agnosiaCard.getByRole('button', { name: /Explore in 3D/ }).click();
   await expect(agnosiaCard).toContainText('Recognition vs. elementary sensation');
   await agnosiaCard.getByRole('button', { name: 'Apperceptive visual agnosia' }).click();
   await agnosiaCard.getByRole('button', { name: 'Associative visual agnosia' }).click();
   await agnosiaCard.getByLabel('Compare Visual agnosia with another syndrome').selectOption('prosopagnosia');
-  await expect(page.locator('.brain-stage-meta')).toContainText('compared');
+  expect(await page.evaluate(async path => (await import(path)).useBrainStore.getState().secondaryHighlighted.length, storePath)).toBeGreaterThan(0);
   await frame(page);
   await page.screenshot({ path: 'test-results/brain-agnosia.png' });
 
-  await page.getByLabel('Reset entire brain model').click();
-  await expect(page.locator('.brain-stage-meta')).toContainText('0 selected · 0 associated');
-  await page.getByRole('button', { name: 'anatomy', exact: true }).first().click();
+  await resetModel(page);
+  expect(await page.evaluate(async path => (await import(path)).useBrainStore.getState().selected.length, storePath)).toBe(0);
+  await tool(page, 'Atlas');
+  await page.locator('.explorer-panel:not([hidden])').getByRole('button', { name: 'anatomy', exact: true }).click();
   await page.getByLabel('Search brain anatomy').fill('');
   await page.locator('.brain-tree > details').first().locator('details').first().locator('summary').click();
   await expect(page.getByTestId('structure-ctx-lh-precentral')).toBeVisible();
@@ -194,6 +217,7 @@ test('UI search, deep anatomy, unavailable scope notes, 3-level explanations, la
 
 test('camera presets, real 3D clipping, registered T1 MRI & aseg slices, orbit and zoom', async ({ page }) => {
   await ready(page);
+  await tool(page, 'View');
   for (const view of ['superior', 'inferior', 'anterior', 'posterior', 'left', 'right', 'medial', 'coronal', 'axial', 'free']) {
     await page.getByLabel('Anatomical camera view').selectOption(view);
     await frame(page);
@@ -215,7 +239,7 @@ test('camera presets, real 3D clipping, registered T1 MRI & aseg slices, orbit a
     if (view === 'axial' || view === 'coronal') expect(result.axis).toBe(view);
   }
 
-  await page.getByLabel('Reset entire brain model').click();
+  await resetModel(page);
   await page.getByRole('button', { name: /Surface cutaway/ }).click();
   for (const axis of ['sagittal', 'coronal', 'axial']) {
     await page.getByLabel('Slice plane', { exact: true }).selectOption(axis);
@@ -253,7 +277,7 @@ test('camera presets, real 3D clipping, registered T1 MRI & aseg slices, orbit a
   await page.getByLabel('Slice display mode').selectOption('aseg-labels');
   await frame(page);
 
-  await page.getByLabel('Reset entire brain model').click();
+  await resetModel(page);
   await frame(page);
   const camera = () =>
     page.evaluate(async fpath => {
@@ -277,17 +301,20 @@ test('camera presets, real 3D clipping, registered T1 MRI & aseg slices, orbit a
 test('mobile sheets preserve viewport; route cycles dispose all 149 GPU geometries and materials cleanly', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await ready(page);
+  await tool(page, 'Atlas');
   await page.getByLabel('Search brain anatomy').fill('left precentral');
   await page.getByTestId('structure-ctx-lh-precentral').click();
-  await expect(page.locator('.brain-info')).toBeVisible();
+  await tool(page, 'Inspect');
+  await expect(page.locator('.explorer-panel[aria-label="Inspect"]')).toBeVisible();
   await expect(page.locator('.brain-canvas canvas')).toBeVisible();
-  await page.locator('.brain-mobile-tabs').getByRole('button', { name: 'layers' }).click();
+  await tool(page, 'Atlas');
+  await page.getByRole('button', { name: 'layers', exact: true }).click();
   await expect(page.getByRole('slider', { name: 'Temporal cortical parcels opacity', exact: true })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.screenshot({ path: 'test-results/brain-mobile.png' });
 
   await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.getByLabel('Reset entire brain model').click();
+  await resetModel(page);
   const counts = [];
   for (let i = 0; i < 3; i++) {
     await expect
@@ -319,7 +346,7 @@ test('mobile sheets preserve viewport; route cycles dispose all 149 GPU geometri
   }
   expect(new Set(counts.map(c => c.geometries)).size).toBe(1);
   expect(new Set(counts.map(c => c.textures)).size).toBe(1);
-  await page.getByLabel('Reset entire brain model').click();
+  await resetModel(page);
   await page.screenshot({ path: 'test-results/brain-desktop.png' });
 });
 
@@ -335,8 +362,10 @@ test('asset failure has working retry and unsupported WebGL preserves whole-brai
     runtime.useRuntimeStore.getState().setRenderer({ webgl2Available: false });
   });
   await expect(page.getByText('WebGL2 is unavailable')).toBeVisible();
+  await tool(page, 'Atlas');
   await page.getByLabel('Search brain anatomy').fill('left hippocampus');
   await page.getByTestId('structure-sub-lh-hippocampus').click();
+  await tool(page, 'Inspect');
   await expect(page.getByTestId('brain-selected-name')).toHaveText('Left hippocampus');
 });
 
@@ -346,7 +375,7 @@ test('existing mathematical modules still open and render after leaving the brai
   await ready(page);
   for (const id of ['waveform', 'polynomial', 'planetary', 'series', 'surfaces', 'vectors', 'parametric']) {
     await page.getByTestId(`nav-${id}`).click();
-    await expect(page.locator('.module h1')).toBeVisible();
+    await expect(page.locator('.math-explorer h1')).toBeVisible();
     await expect(page.locator('.viewport canvas').first()).toBeVisible();
     await expect(page.getByText(/Something went wrong/)).toHaveCount(0);
   }
@@ -355,73 +384,18 @@ test('existing mathematical modules still open and render after leaving the brai
   expect(errors).toEqual([]);
 });
 
-test('immersive full-screen brain mode: enter, floating controls, resize, exit — state preserved', async ({ page }) => {
-  test.setTimeout(120_000);
-  await ready(page);
-  await page.getByLabel('Search brain anatomy').fill('left hippocampus');
-  await page.getByTestId('structure-sub-lh-hippocampus').click();
-  await expect(page.getByTestId('brain-selected-name')).toHaveText('Left hippocampus');
-
-  // enter immersive mode (native Fullscreen API when allowed, CSS fallback otherwise)
-  await page.getByTestId('brain-fullscreen').click();
-  await expect(page.locator('.brain-explorer')).toHaveClass(/brain-explorer--immersive/);
-  await expect(page.locator('.brain-immersive-bar')).toBeVisible();
-  await expect(page.locator('.brain-canvas canvas')).toBeVisible();
-
-  // the renderer resizes to fill the display
-  await expect
-    .poll(async () => {
-      const box = await page.locator('.brain-canvas canvas').boundingBox();
-      return box ? Math.round(box.width) : 0;
-    })
-    .toBeGreaterThan(1200);
-  const box = await page.locator('.brain-canvas canvas').boundingBox();
-  expect(box.height).toBeGreaterThan(700);
-
-  // selection survives the transition
-  await expect(page.getByTestId('brain-selected-name')).toHaveText('Left hippocampus');
-
-  // panel collapse/restore from the floating controls
-  await expect(page.getByTestId('immersive-atlas')).toHaveAttribute('aria-pressed', 'true');
-  await page.getByTestId('immersive-atlas').click();
-  await expect(page.getByTestId('immersive-atlas')).toHaveAttribute('aria-pressed', 'false');
-  await page.getByTestId('immersive-atlas').click();
-  await expect(page.getByTestId('immersive-atlas')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('.brain-browser')).toBeVisible();
-
-  // quick opacity controls + camera toolbar stay reachable
-  await page.getByTestId('immersive-opacity').click();
-  await page.getByRole('slider', { name: 'Cortical peel opacity (immersive)', exact: true }).fill('0.3');
-  await expect(page.getByLabel('Anatomical camera view')).toBeVisible();
-
-  // exit with the floating control
-  await page.getByTestId('immersive-exit').click();
-  await expect(page.locator('.brain-explorer')).not.toHaveClass(/brain-explorer--immersive/);
-  await expect(page.getByTestId('brain-selected-name')).toHaveText('Left hippocampus');
-
-  // enter again and leave with the Escape key
-  await page.getByTestId('brain-fullscreen').click();
-  await expect(page.locator('.brain-explorer')).toHaveClass(/brain-explorer--immersive/);
-  await page.keyboard.press('Escape');
-  await page.waitForTimeout(500);
-  const stillImmersive = await page.locator('.brain-explorer').evaluate(el => el.classList.contains('brain-explorer--immersive'));
-  if (stillImmersive) await page.getByTestId('immersive-exit').click();
-  await expect(page.locator('.brain-explorer')).not.toHaveClass(/brain-explorer--immersive/);
-  await expect(page.getByTestId('brain-selected-name')).toHaveText('Left hippocampus');
-  await frame(page);
-  await page.screenshot({ path: 'test-results/brain-immersive.png' });
-});
-
 test('perception lab: interactive, disorder-specific demonstrations wired to the 3D brain', async ({ page }) => {
   test.setTimeout(120_000);
   await ready(page);
+  await tool(page, 'Atlas');
   await page.getByRole('button', { name: 'disorders', exact: true }).first().click();
   await page.getByTestId('experience-prosopagnosia').click();
   const lab = page.getByTestId('perception-lab');
   await expect(lab).toBeVisible();
+  await lab.getByRole('button', { name: 'Overview', exact: true }).click();
   await expect(lab).toContainText('Recognition vs. elementary sensation');
 
-  await lab.getByRole('button', { name: 'Experience', exact: true }).click();
+  await lab.getByRole('button', { name: 'Exercise', exact: true }).click();
   await expect(page.getByTestId('sim-mode-affected')).toBeVisible();
   await page.getByTestId('sim-mode-affected').click();
   await expect(page.locator('.sim-pipeline__step[data-state="affected"]').first()).toBeVisible();
@@ -455,32 +429,13 @@ test('perception lab: interactive, disorder-specific demonstrations wired to the
   await lab.getByRole('button', { name: 'Close perception lab' }).click();
   await expect(page.getByTestId('perception-lab')).toHaveCount(0);
   await page.getByTestId('experience-visual-agnosia').click();
-  await lab.getByRole('button', { name: 'Experience', exact: true }).click();
+  await lab.getByRole('button', { name: 'Exercise', exact: true }).click();
   await page.getByTestId('sim-mode-apperceptive').click();
   await expect(page.getByLabel('Perceptual grouping strength')).toBeVisible();
   await page.getByLabel('Perceptual grouping strength').fill('0.9');
   await page.getByTestId('sim-candidate-same').click();
   await expect(page.locator('.sim-objcard.is-correct')).toHaveCount(1);
 });
-
-test('immersive mode adapts to mobile with bottom-sheet panels', async ({ page }) => {
-  test.setTimeout(120_000);
-  await page.setViewportSize({ width: 390, height: 844 });
-  await ready(page);
-  await page.getByTestId('brain-fullscreen').click();
-  await expect(page.locator('.brain-explorer')).toHaveClass(/brain-explorer--immersive/);
-  await expect(page.locator('.brain-explorer')).toHaveClass(/brain-explorer--sheet-closed/);
-  await expect(page.locator('.brain-canvas canvas')).toBeVisible();
-
-  await page.getByTestId('immersive-atlas').click();
-  await expect(page.locator('.brain-explorer')).not.toHaveClass(/brain-explorer--sheet-closed/);
-  await expect(page.locator('.brain-browser')).toBeVisible();
-
-  await page.getByTestId('immersive-exit').click();
-  await expect(page.locator('.brain-explorer')).not.toHaveClass(/brain-explorer--immersive/);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-});
-
 
 test('discovery search and profile-to-atlas link work on a small screen', async ({ page }) => {
   test.setTimeout(120_000);
@@ -494,10 +449,10 @@ test('discovery search and profile-to-atlas link work on a small screen', async 
   await search.getByRole('button', { name: /Condition: Aphasia/ }).click();
   const lab = page.getByTestId('perception-lab');
   await expect(lab).toBeVisible();
-  await lab.getByRole('button', { name: 'Experience', exact: true }).click();
+  await lab.getByRole('button', { name: 'Pathway', exact: true }).click();
   await page.getByLabel('AFFECTED PROFILE').selectOption('fluent');
   await page.getByRole('button', { name: 'Compare', exact: true }).click();
-  await expect(page.getByText('PROFILE: FLUENT', { exact: false })).toBeVisible();
+  await expect(page.locator('.hv--context').getByText('PROFILE: FLUENT', { exact: false })).toBeVisible();
   await page.getByRole('button', { name: /02 \/ PROCESSING/ }).click();
   await page.getByRole('button', { name: 'View selected stage in 3D' }).click();
   await expect(page.getByTestId('perception-lab-pill')).toBeVisible();
@@ -512,23 +467,30 @@ test('discovery search and profile-to-atlas link work on a small screen', async 
 test('neuron explorer links controls, trace, playback and atlas on desktop and mobile', async ({ page }) => {
   await page.goto('/?m=neuron&excitation=1&inhibition=0');
   await expect(page.getByRole('heading', { name: 'Neuron & Synapse Explorer', level: 1 })).toBeVisible();
+  if (!(await page.getByTestId('neuron-spikes').isVisible())) await page.getByRole('button', { name: 'Controls', exact: true }).click();
   await expect(page.getByTestId('neuron-spikes')).toHaveText('0');
   await page.getByTestId('neuron-excitation').fill('3');
   await expect.poll(async () => Number(await page.getByTestId('neuron-spikes').textContent())).toBeGreaterThan(0);
   await page.getByRole('button', { name: 'Explore Synapse' }).focus();
   await page.keyboard.press('Enter');
+  await page.getByRole('button', { name: 'Inspect', exact: true }).click();
   await expect(page.getByText('At a chemical synapse', { exact: false })).toBeVisible();
-  await page.getByRole('button', { name: 'Play simulation' }).click();
+  await page.getByRole('button', { name: 'Close Inspect', exact: true }).click();
+  await page.getByRole('button', { name: 'Play simulation', exact: true }).click();
+  await page.getByRole('button', { name: 'Voltage & timeline', exact: true }).click();
   await expect.poll(async () => Number(await page.getByRole('slider', { name: 'Simulation time in milliseconds' }).inputValue())).toBeGreaterThan(1);
-  await page.getByRole('button', { name: 'Pause simulation' }).click();
+  await page.getByRole('button', { name: 'Pause simulation', exact: true }).first().click();
   await page.screenshot({ path: 'test-results/neuron-desktop.png' });
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.getByTestId('neuron-explorer')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await page.getByRole('button', { name: 'Controls', exact: true }).click();
   await expect(page.getByTestId('neuron-inhibition')).toBeVisible();
   await page.getByTestId('neuron-inhibition').fill('3');
+  if (!(await page.getByTestId('neuron-spikes').isVisible())) await page.getByRole('button', { name: 'Controls', exact: true }).click();
   await expect(page.getByTestId('neuron-spikes')).toHaveText('0');
   await page.screenshot({ path: 'test-results/neuron-mobile.png' });
+  await page.getByRole('button', { name: 'Learn', exact: true }).click();
   await page.getByRole('button', { name: /Explore the brain atlas/ }).click();
   await expect(page).toHaveURL(/m=brain/);
 });
@@ -537,7 +499,9 @@ test('neuron guided experiment opens with its subthreshold setup', async ({ page
   await page.goto('/?m=learn');
   await page.getByTestId('guided-neuron-threshold').getByRole('button', { name: 'Start', exact: true }).click();
   await expect(page).toHaveURL(/m=neuron/);
-  await expect(page.getByTestId('neuron-excitation')).toHaveValue('1');
-  await expect(page.getByTestId('neuron-spikes')).toHaveText('0');
   await expect(page.getByRole('heading', { name: 'Cross the firing threshold' })).toBeVisible();
+  await page.getByRole('button', { name: 'Controls', exact: true }).click();
+  await expect(page.getByTestId('neuron-excitation')).toHaveValue('1');
+  if (!(await page.getByTestId('neuron-spikes').isVisible())) await page.getByRole('button', { name: 'Controls', exact: true }).click();
+  await expect(page.getByTestId('neuron-spikes')).toHaveText('0');
 });

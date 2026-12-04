@@ -233,3 +233,13 @@
     left: auto; right: 8px; top: 64px; bottom: 8px; width: 320px; max-height: none;
   }
 }
+
+/* The lens owns geometry and panel placement in normal and immersive modes. */
+.brain-lens .brain-canvas { width: 100%; height: 100%; min-height: 0; }
+.brain-lens .brain-hover { display: none; }
+.brain-lens .explorer-panel .brain-toolbar { position: static !important; width: auto !important; transform: none !important; max-height: none !important; border: 0; padding: 0 0 20px; background: none !important; box-shadow: none; overflow: visible; }
+.brain-lens .brain-lens-browser { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+.brain-lens .brain-panel-tabs { flex-wrap: wrap; }
+.brain-lens .brain-panel-body { padding: 16px 0; }
+.brain-lens .brain-tour-bar { margin: 0; background: var(--panel-2); }
+.brain-lens .brain-tour-bar__head { flex-wrap: wrap; }

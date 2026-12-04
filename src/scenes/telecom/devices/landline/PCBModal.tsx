@@ -1,5 +1,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { CircuitBoard, RotateCcw, Search, X } from "lucide-react";
+import {
+  CircuitBoard,
+  RotateCcw,
+  Search,
+  X,
+  SlidersHorizontal,
+  Info,
+} from "lucide-react";
+import {
+  ExplorerShell,
+  useExplorerPanel,
+} from "../../../../components/layout/ExplorerShell";
 import { useDialogFocus } from "../../../../hooks/useDialogFocus";
 import { useCameraStore } from "../../../../store/useCameraStore";
 import type { Clock } from "../../../../store/clock";
@@ -68,6 +79,7 @@ export function PCBModal({
   onClose(): void;
 }) {
   const dialog = useRef<HTMLDivElement>(null);
+  const { panel, setPanel } = useExplorerPanel();
   useDialogFocus(dialog, onClose);
   const parts = useMemo(() => pcbComponents(definition), [definition]);
   const ids = useMemo(() => new Set(parts.map((c) => c.id)), [parts]);
@@ -92,11 +104,12 @@ export function PCBModal({
         return;
       }
       setPartId(id);
+      setPanel("details");
       setHidden((v) => v.filter((p) => p !== id));
       setIsolated((v) => (v ? id : null));
       setFocused(false);
     },
-    [ids, onSelect, onClose],
+    [ids, onSelect, onClose, setPanel],
   );
   const bounds = useMemo<Bounds>(() => {
     if (!focused) return BOARD_BOUNDS;
@@ -125,7 +138,7 @@ export function PCBModal({
         aria-modal="true"
         aria-labelledby="tl-pcb-title"
         aria-describedby="tl-pcb-description"
-        className="tl-pcb-modal"
+        className="tl-pcb-modal tl-pcb-lens"
         onKeyDownCapture={(e) => {
           if (e.key !== "Tab") return;
           // Collapsed lesson details contain links that are not keyboard-visible.
@@ -143,179 +156,224 @@ export function PCBModal({
           ].focus();
         }}
       >
-        <header className="tl-pcb-header">
-          <CircuitBoard size={24} />
-          <div>
-            <span className="tl-eyebrow">LANDLINE / BOARD INSPECTION</span>
-            <h2 id="tl-pcb-title">Inside the printed circuit board</h2>
-          </div>
-          <button
-            data-initial-focus
-            className="tl-icon"
-            onClick={onClose}
-            aria-label="Close PCB inspection"
-          >
-            <X size={21} />
-          </button>
-        </header>
-        <p id="tl-pcb-description" className="tl-pcb-intro">
-          Inspect the populated board with the casing and keypad sheet removed.
-          Select a 3D component or browse below for its construction, electrical
-          role, connections and failure modes.
+        <span id="tl-pcb-title" className="sr-only">
+          Inside the printed circuit board
+        </span>
+        <p id="tl-pcb-description" className="sr-only">
+          Inspect the populated board with the casing and keypad removed. Drag
+          to orbit, pinch to zoom. Open Parts to browse components or View for
+          camera and label controls.
         </p>
-        <div className="tl-pcb-body">
-          <div className="tl-pcb-model">
-            <div className="tl-pcb-toolbar">
-              <label>
-                Board view
-                <select
-                  aria-label="PCB camera view"
-                  value={view}
-                  onChange={(e) => {
-                    const p = BOARD_PRESETS.find(
-                      (p) => p.id === e.target.value,
-                    )!;
-                    setView(p.id);
-                    setFocused(false);
-                    useCameraStore.getState().requestPreset(p.id, p.projection);
-                  }}
-                >
-                  {BOARD_PRESETS.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="tl-check">
-                <input
-                  type="checkbox"
-                  checked={labels}
-                  onChange={(e) => setLabels(e.target.checked)}
-                />{" "}
-                Labels
-              </label>
-              <label className="tl-check">
-                <input
-                  type="checkbox"
-                  checked={logical}
-                  onChange={(e) => setLogical(e.target.checked)}
-                />{" "}
-                IC functional regions
-              </label>
-              <button
-                onClick={() => {
-                  setFocused(false);
-                  setHidden([]);
-                  setIsolated(null);
-                  setFitRequest((n) => n + 1);
-                }}
-              >
-                <RotateCcw size={14} /> Show entire PCB
-              </button>
-            </div>
-            <div className="tl-pcb-canvas">
-              <Viewport
-                rendererMode="webgl"
-                mapping="y-up"
-                bounds={bounds}
-                presets={BOARD_PRESETS}
-                axes={null}
-                ariaLabel="Detailed interactive landline PCB"
-              >
-                <TelephoneScene
-                  definition={board}
-                  selected={partId}
-                  hidden={hidden}
-                  isolated={isolated}
-                  offHook={false}
-                  active={[]}
-                  clock={clock}
-                  clip="none"
-                  clipPosition={0}
-                  inspection={{
-                    separation: 0,
-                    labels,
-                    transparent: logical,
-                    xray: false,
-                  }}
-                  select={select}
-                />
-                <BoardFit request={fitRequest} />
-              </Viewport>
-            </div>
-            <p className="tl-pcb-note">
-              Drag to orbit · scroll / pinch to zoom · right-drag to pan.
-              Representative placement and copper paths, not a manufacturer PCB
-              or fabrication drawing. Functional regions are not additional
-              chips.
-            </p>
-            <div className="tl-pcb-search">
-              <Search size={15} />
-              <input
-                aria-label="Search PCB components"
-                placeholder="Find an IC, capacitor, diode, connector…"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-              />
-              <span>
-                {parts.filter((c) => c.physical).length} physical ·{" "}
-                {parts.filter((c) => !c.physical).length} logical
-              </span>
-            </div>
-            <nav className="tl-pcb-parts" aria-label="PCB components">
-              {parts
-                .filter((c) =>
-                  `${c.name} ${c.designator} ${c.lesson.role}`
-                    .toLowerCase()
-                    .includes(query.toLowerCase()),
-                )
-                .map((c) => (
-                  <button
-                    key={c.id}
-                    aria-pressed={partId === c.id}
-                    onClick={() => select(c.id)}
-                  >
-                    <strong>{c.designator}</strong>
-                    <span>{c.name}</span>
-                    {!c.physical && (
-                      <small>inside {c.host?.toUpperCase()}</small>
+        <ExplorerShell
+          title="Inside the printed circuit board"
+          eyebrow="ENGINEERING / BOARD INSPECTION"
+          panel={panel}
+          onPanelChange={setPanel}
+          headerActions={
+            <button
+              data-initial-focus
+              className="explorer-close"
+              onClick={onClose}
+              aria-label="Close PCB inspection"
+            >
+              <X size={20} />
+            </button>
+          }
+          panels={[
+            {
+              id: "parts",
+              title: "PCB parts",
+              icon: Search,
+              content: (
+                <>
+                  {" "}
+                  <div className="tl-pcb-search">
+                    <Search size={15} />
+                    <input
+                      aria-label="Search PCB components"
+                      placeholder="Find an IC, capacitor, diode, connector…"
+                      value={query}
+                      onChange={(e) => setQuery(e.target.value)}
+                    />
+                    <span>
+                      {parts.filter((c) => c.physical).length} physical ·{" "}
+                      {parts.filter((c) => !c.physical).length} logical
+                    </span>
+                  </div>
+                  <nav className="tl-pcb-parts" aria-label="PCB components">
+                    {parts
+                      .filter((c) =>
+                        `${c.name} ${c.designator} ${c.lesson.role}`
+                          .toLowerCase()
+                          .includes(query.toLowerCase()),
+                      )
+                      .map((c) => (
+                        <button
+                          key={c.id}
+                          aria-pressed={partId === c.id}
+                          onClick={() => select(c.id)}
+                        >
+                          <strong>{c.designator}</strong>
+                          <span>{c.name}</span>
+                          {!c.physical && (
+                            <small>inside {c.host?.toUpperCase()}</small>
+                          )}
+                        </button>
+                      ))}
+                    {!parts.some((c) =>
+                      `${c.name} ${c.designator} ${c.lesson.role}`
+                        .toLowerCase()
+                        .includes(query.toLowerCase()),
+                    ) && (
+                      <p>
+                        No matching board components. Try “speech”, “capacitor”
+                        or “line”.
+                      </p>
                     )}
-                  </button>
-                ))}
-              {!parts.some((c) =>
-                `${c.name} ${c.designator} ${c.lesson.role}`
-                  .toLowerCase()
-                  .includes(query.toLowerCase()),
-              ) && (
-                <p>
-                  No matching board components. Try “speech”, “capacitor” or
-                  “line”.
-                </p>
-              )}
-            </nav>
+                  </nav>
+                </>
+              ),
+            },
+            {
+              id: "details",
+              title: "Component details",
+              icon: Info,
+              content: (
+                <>
+                  {" "}
+                  <ComponentInfo
+                    definition={definition}
+                    component={component}
+                    select={select}
+                    focus={focus}
+                    isolate={() => {
+                      setIsolated(partId);
+                      focus();
+                    }}
+                    hidden={hidden.includes(partId)}
+                    toggleHidden={() =>
+                      setHidden((v) =>
+                        v.includes(partId)
+                          ? v.filter((id) => id !== partId)
+                          : [...v, partId],
+                      )
+                    }
+                  />
+                </>
+              ),
+            },
+            {
+              id: "view",
+              title: "Board view",
+              icon: SlidersHorizontal,
+              content: (
+                <>
+                  {" "}
+                  <div className="tl-pcb-toolbar">
+                    <label>
+                      Board view
+                      <select
+                        aria-label="PCB camera view"
+                        value={view}
+                        onChange={(e) => {
+                          const p = BOARD_PRESETS.find(
+                            (p) => p.id === e.target.value,
+                          )!;
+                          setView(p.id);
+                          setFocused(false);
+                          useCameraStore
+                            .getState()
+                            .requestPreset(p.id, p.projection);
+                        }}
+                      >
+                        {BOARD_PRESETS.map((p) => (
+                          <option key={p.id} value={p.id}>
+                            {p.label}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label className="tl-check">
+                      <input
+                        type="checkbox"
+                        checked={labels}
+                        onChange={(e) => setLabels(e.target.checked)}
+                      />{" "}
+                      Labels
+                    </label>
+                    <label className="tl-check">
+                      <input
+                        type="checkbox"
+                        checked={logical}
+                        onChange={(e) => setLogical(e.target.checked)}
+                      />{" "}
+                      IC functional regions
+                    </label>
+                    <button
+                      onClick={() => {
+                        setFocused(false);
+                        setHidden([]);
+                        setIsolated(null);
+                        setFitRequest((n) => n + 1);
+                      }}
+                    >
+                      <RotateCcw size={14} /> Show entire PCB
+                    </button>
+                  </div>
+                  <p>
+                    Representative placement and copper paths, not a
+                    manufacturer PCB or fabrication drawing. Functional regions
+                    are not additional chips.
+                  </p>
+                </>
+              ),
+            },
+          ]}
+          actions={[
+            {
+              id: "fit",
+              label: "Show entire PCB",
+              icon: CircuitBoard,
+              onClick: () => {
+                setFocused(false);
+                setHidden([]);
+                setIsolated(null);
+                setFitRequest((n) => n + 1);
+              },
+            },
+          ]}
+        >
+          <div className="tl-pcb-canvas">
+            <Viewport
+              rendererMode="webgl"
+              mapping="y-up"
+              bounds={bounds}
+              presets={BOARD_PRESETS}
+              axes={null}
+              ariaLabel="Detailed interactive landline PCB"
+            >
+              <TelephoneScene
+                definition={board}
+                selected={partId}
+                hidden={hidden}
+                isolated={isolated}
+                offHook={false}
+                active={[]}
+                clock={clock}
+                clip="none"
+                clipPosition={0}
+                inspection={{
+                  separation: 0,
+                  labels,
+                  transparent: logical,
+                  xray: false,
+                }}
+                select={select}
+              />
+              <BoardFit request={fitRequest} />
+            </Viewport>
           </div>
-          <aside className="tl-pcb-details" aria-label="PCB component details">
-            <ComponentInfo
-              definition={definition}
-              component={component}
-              select={select}
-              focus={focus}
-              isolate={() => {
-                setIsolated(partId);
-                focus();
-              }}
-              hidden={hidden.includes(partId)}
-              toggleHidden={() =>
-                setHidden((v) =>
-                  v.includes(partId)
-                    ? v.filter((id) => id !== partId)
-                    : [...v, partId],
-                )
-              }
-            />
-          </aside>
-        </div>
+        </ExplorerShell>
       </div>
     </div>
   );

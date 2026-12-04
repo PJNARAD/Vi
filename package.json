@@ -13,7 +13,8 @@
     "test:watch": "vitest",
     "test:telecom:browser": "playwright test -c playwright.telecom.config.ts",
     "test:brain:browser": "playwright test -c playwright.brain.config.ts",
-    "test:usability:browser": "playwright test -c playwright.usability.config.ts"
+    "test:usability:browser": "playwright test -c playwright.usability.config.ts",
+    "test:explorers:browser": "playwright test -c playwright.explorers.config.ts"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",

@@ -13,3 +13,18 @@
   .neuron-main { display:contents; }
   .neuron-stage { order:1; }.neuron-parts { order:2; margin-top:-18px; }.neuron-detail { order:3; }.neuron-sidebar { order:4; }.neuron-plot { order:5; }.neuron-learning { order:6; }
 }
+
+/* The diagram is the default destination. Charts, inputs and lessons are lenses. */
+.neuron-page.neuron-lens { padding: 0; overflow: hidden; }
+.neuron-lens .neuron-stage { padding: 0 3%; border: 0; background: none; width: 100%; min-height: 0; display: flex; flex-direction: column; }
+.neuron-lens .neuron-stage__top, .neuron-lens .neuron-stage__foot { display: none; }
+.neuron-lens .neuron-diagram { height: 100%; max-height: none; min-height: 0; }
+.neuron-lens .neuron-parts { grid-template-columns: 1fr 1fr; }
+.neuron-lens .neuron-parts button { border: 1px solid var(--border); background: var(--panel-2); color: var(--text-2); }
+.neuron-lens .neuron-plot { padding: 0; background: none; border: 0; }
+.neuron-lens .neuron-plot__head { flex-direction: column; }
+.neuron-lens .neuron-playback { flex-wrap: wrap; }
+.neuron-lens .neuron-playback label { flex-basis: 100%; }
+.neuron-lens .neuron-controls, .neuron-lens .neuron-readouts, .neuron-lens .neuron-sidebar__head { padding: 12px 0; }
+.neuron-lens .neuron-sidebar__head h2 { font-size: 20px; }
+.neuron-lens .explorer-panel-body { --exhibit-foreground: var(--text-2); --exhibit-surface: var(--panel-2); --exhibit-border: var(--border); }

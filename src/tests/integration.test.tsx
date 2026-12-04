@@ -82,6 +82,7 @@ describe('controls update state and readouts', () => {
   it('waveform amplitude slider updates the parameter and the slider position', async () => {
     await open('m=waveform');
     await heading(MODULES.waveform.title);
+    fireEvent.click(screen.getByRole('button', { name: 'Controls' }));
     const slider = (await screen.findByTestId('slider-A')) as HTMLInputElement;
     fireEvent.change(slider, { target: { value: '2' } });
     expect(waveParams.get().A).toBe(2);
@@ -91,6 +92,7 @@ describe('controls update state and readouts', () => {
   it('typing an out-of-range number clamps to the slider range', async () => {
     await open('m=waveform');
     await heading(MODULES.waveform.title);
+    fireEvent.click(screen.getByRole('button', { name: 'Controls' }));
     const num = screen.getAllByLabelText('value (number)')[0];
     fireEvent.change(num, { target: { value: '99' } });
     fireEvent.keyDown(num, { key: 'Enter' });
@@ -100,12 +102,16 @@ describe('controls update state and readouts', () => {
   it('polynomial: editing a root updates the coefficients (roots → coefficients)', async () => {
     await open('m=polynomial');
     await heading(MODULES.polynomial.title);
+    fireEvent.click(screen.getByRole('button', { name: 'Controls' }));
     fireEvent.click(await screen.findByTestId('poly-preset-x2m1'));
+    fireEvent.click(screen.getByRole('button', { name: 'Measurements' }));
     const table = await screen.findByTestId('coeff-table');
     await waitFor(() => expect(within(table).getAllByRole('row').map((r) => r.textContent)).toEqual(['a₂1.00000', 'a₁0.00000', 'a₀−1.00000']));
     // move root 1 from 1 to 2 → (z − 2)(z + 1) = z² − z − 2
+    fireEvent.click(screen.getByRole('button', { name: 'Controls' }));
     const re1 = screen.getByLabelText('Real part of root 1');
     fireEvent.change(re1, { target: { value: '2' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Measurements' }));
     await waitFor(() => expect(within(table).getAllByRole('row').map((r) => r.textContent)).toEqual(['a₂1.00000', 'a₁−1.00000', 'a₀−2.00000']));
     // Vieta e₁ = sum of roots = 1 = −a₁/a₂
     expect(polyParams.get().roots.slice(0, 2).reduce((s, r) => s + r.re, 0)).toBeCloseTo(1, 12);
@@ -114,7 +120,9 @@ describe('controls update state and readouts', () => {
   it('polynomial: conjugate-pair preset yields real coefficients and complex roots', async () => {
     await open('m=polynomial');
     await heading(MODULES.polynomial.title);
+    fireEvent.click(screen.getByRole('button', { name: 'Controls' }));
     fireEvent.click(await screen.findByTestId('poly-preset-x2p1'));
+    fireEvent.click(screen.getByRole('button', { name: 'Measurements' }));
     const roots = await screen.findByTestId('root-table');
     await waitFor(() => expect(within(roots).getAllByText('complex')).toHaveLength(2));
     expect(screen.getByText('All coefficients are real.')).toBeInTheDocument();
@@ -122,12 +130,14 @@ describe('controls update state and readouts', () => {
   it('polynomial: coefficient mode solves for roots numerically (Durand–Kerner)', async () => {
     await open('m=polynomial');
     await heading(MODULES.polynomial.title);
+    fireEvent.click(screen.getByRole('button', { name: 'Controls' }));
     fireEvent.click(await screen.findByTestId('poly-preset-cube'));
     const edit = screen.getByRole('radiogroup', { name: 'Edit' });
     fireEvent.click(within(edit).getByRole('radio', { name: 'Coefficients (numeric)' }));
     expect(polyParams.get().mode).toBe('coeffs');
     // change a₀ from −1 to −8: z³ − 8 has roots 2, 2ω, 2ω²
     fireEvent.change(screen.getByLabelText('Real part of a0'), { target: { value: '-8' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Measurements' }));
     const roots = await screen.findByTestId('root-table');
     await waitFor(() => expect(within(roots).getByText('2.0000')).toBeInTheDocument());
     expect(within(roots).getAllByText(/−1\.0000 [+−] 1\.7321i/)).toHaveLength(2);
@@ -136,9 +146,11 @@ describe('controls update state and readouts', () => {
   it('polynomial: changing the degree adds a root and keeps P monic', async () => {
     await open('m=polynomial');
     await heading(MODULES.polynomial.title);
+    fireEvent.click(screen.getByRole('button', { name: 'Controls' }));
     const deg = screen.getByRole('radiogroup', { name: 'Degree' });
     fireEvent.click(within(deg).getByRole('radio', { name: '4' }));
     expect(polyParams.get().degree).toBe(4);
+    fireEvent.click(screen.getByRole('button', { name: 'Measurements' }));
     const roots = await screen.findByTestId('root-table');
     await waitFor(() => expect(within(roots).getAllByRole('row')).toHaveLength(5)); // header + 4
     const coeffRows = within(screen.getByTestId('coeff-table')).getAllByRole('row');
@@ -150,6 +162,8 @@ describe('camera, time and reset', () => {
   it('camera preset buttons change the active preset and projection', async () => {
     await open('m=surfaces');
     await heading(MODULES.surfaces.title);
+    fireEvent.click(screen.getByRole('button', { name: 'Controls' }));
+    fireEvent.click(screen.getByRole('button', { name: 'View' }));
     fireEvent.click(screen.getByTestId('preset-xy'));
     expect(useCameraStore.getState().activePreset).toBe('xy');
     expect(useCameraStore.getState().projection).toBe('orthographic');
@@ -160,6 +174,8 @@ describe('camera, time and reset', () => {
   it('playback step and play/pause drive the module clock', async () => {
     await open('m=vectors');
     await heading(MODULES.vectors.title);
+    fireEvent.click(screen.getByRole('button', { name: 'Controls' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Timeline' }));
     const t0 = vecClock.getState().time;
     fireEvent.click(screen.getAllByLabelText('Step forward')[0]);
     expect(vecClock.getState().time).toBeGreaterThan(t0);
@@ -172,6 +188,7 @@ describe('camera, time and reset', () => {
   it('reset restores default parameters', async () => {
     await open('m=parametric&curve=lissajous&a=4');
     await heading(MODULES.parametric.title);
+    fireEvent.click(screen.getByRole('button', { name: 'Controls' }));
     expect(paraParams.get().curve).toBe('lissajous');
     fireEvent.click(screen.getByTestId('reset-module'));
     await waitFor(() => expect(paraParams.get().curve).toBe('helix'));
@@ -181,6 +198,7 @@ describe('camera, time and reset', () => {
   it('URL parameters hydrate the module and invalid values are rejected', async () => {
     await open('m=waveform&A=2.5&omega=banana');
     await heading(MODULES.waveform.title);
+    fireEvent.click(screen.getByRole('button', { name: 'Controls' }));
     expect(waveParams.get().A).toBe(2.5);
     expect(waveParams.get().omega).toBe(1);
   });
@@ -190,6 +208,7 @@ describe('expression safety', () => {
   it('an invalid surface expression shows an error and keeps the last valid surface', async () => {
     await open('m=surfaces');
     await heading(MODULES.surfaces.title);
+    fireEvent.click(screen.getByRole('button', { name: 'Controls' }));
     const input = screen.getByTestId('surface-expr') as HTMLInputElement;
     fireEvent.change(input, { target: { value: 'sin(x' } });
     fireEvent.keyDown(input, { key: 'Enter' });
@@ -200,6 +219,7 @@ describe('expression safety', () => {
   it('code-like input is rejected by the parser (no eval)', async () => {
     await open('m=surfaces');
     await heading(MODULES.surfaces.title);
+    fireEvent.click(screen.getByRole('button', { name: 'Controls' }));
     const input = screen.getByTestId('surface-expr') as HTMLInputElement;
     fireEvent.change(input, { target: { value: 'constructor.constructor("alert(1)")()' } });
     fireEvent.keyDown(input, { key: 'Enter' });
@@ -209,6 +229,7 @@ describe('expression safety', () => {
   it('a custom vector field with an unknown variable is reported', async () => {
     await open('m=vectors&preset=custom');
     await heading(MODULES.vectors.title);
+    fireEvent.click(screen.getByRole('button', { name: 'Controls' }));
     const fx = screen.getByTestId('expr-fx') as HTMLInputElement;
     fireEvent.change(fx, { target: { value: 'q * y' } });
     fireEvent.keyDown(fx, { key: 'Enter' });
@@ -218,6 +239,8 @@ describe('expression safety', () => {
   it('parametric Möbius strip reports a reversed normal across the seam', async () => {
     await open('m=parametric&kind=surface&surface=mobius&a=2&b=1&v0=0.3');
     await heading(MODULES.parametric.title);
+    fireEvent.click(screen.getByRole('button', { name: 'Controls' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Measurements' }));
     expect(await screen.findByText('Möbius seam check')).toBeInTheDocument();
     expect(screen.getByText('−1.000000')).toBeInTheDocument();
   });
