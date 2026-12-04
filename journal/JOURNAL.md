@@ -124,12 +124,27 @@ visible only to you; then a GitHub-readable markdown journal on top.
 - 📋 **Finding:** repo is **public** — journal included. Options flagged: make repo
   private, or move journal to a private repo (`PJNARAD/journal`).
 
-### 🕒 15:26 — Timestamps requested (this turn)
+### 🕒 15:25 — Timestamps requested (this turn)
 
 - 🧠 **Thought:** you want every session and turn stamped with **time, date, day, year
   and a session title** — restructured the file: metadata table per session, `🕒 HH:MM`
   line per turn, and a reusable template at the top.
-- 🔨 **Code change:** `journal/JOURNAL.md` restructured (this revision).
+- 🔨 **Code change:** `journal/JOURNAL.md` fully rewritten with the new structure.
+- ⌨️ **Commands:**
+  ```bash
+  date -u '+%Y-%m-%d %H:%M UTC %A'   # 2026-12-04 15:23 UTC Friday
+  git add journal/JOURNAL.md && git commit -m "docs: journal — session metadata …" && git push
+  ```
+- 📋 **Log:** push `7617794`.
+
+### 🕒 15:25 — Journal audit: "did you log every thought?"
+
+- 🧠 **Thought:** you asked whether *every* thought from this chat made it into the
+  journal. Audited the last turn honestly — found **2 gaps**: the `date` command used to
+  get the weekday, and the push hash `7617794`. Both patched in this entry. Lesson:
+  include *every* command and its result, not just the headline ones.
+- ⌨️ **Command:** `git log --oneline -3` (verify push history: `7617794`, `d22ebec`,
+  `b67e044` — all on remote).
 
 ### 🤝 Open items
 
