@@ -1,5 +1,5 @@
 import { lazy, type ComponentType, type LazyExoticComponent } from 'react';
-import { Activity, BookOpen, Brain, Compass, Mountain, Orbit, Phone, Settings, Shapes, Share2, Sigma, Waves, Wind } from 'lucide-react';
+import { Activity, BookOpen, Brain, Compass, Mountain, Orbit, Phone, ScrollText, Settings, Shapes, Share2, Sigma, Waves, Wind } from 'lucide-react';
 import type { ModuleId } from './routes';
 import type { ParamStore, Schema } from '../store/params';
 import { waveParams } from '../scenes/waveform/params';
@@ -153,6 +153,16 @@ export const MODULES: Record<ModuleId, ModuleEntry> = {
     group: 'app',
     component: lazy(() => import('../pages/Learn')),
   },
+  worklog: {
+    id: 'worklog',
+    title: 'Work Log',
+    nav: 'Work Log',
+    short: 'Agent session journal',
+    description: 'A running journal of the agent’s thoughts, code changes, commands run and logs found while it works.',
+    icon: ScrollText,
+    group: 'app',
+    component: lazy(() => import('../pages/WorkLog')),
+  },
   settings: {
     id: 'settings',
     title: 'Settings & Rendering',
@@ -165,4 +175,4 @@ export const MODULES: Record<ModuleId, ModuleEntry> = {
   },
 };
 
-export const NAV_ORDER: ModuleId[] = ['overview', 'waveform', 'polynomial', 'planetary', 'series', 'surfaces', 'vectors', 'parametric', 'neuron', 'brain', 'telecom', 'learn', 'settings'];
+export const NAV_ORDER: ModuleId[] = ['overview', 'waveform', 'polynomial', 'planetary', 'series', 'surfaces', 'vectors', 'parametric', 'neuron', 'brain', 'telecom', 'learn', 'worklog', 'settings'];
