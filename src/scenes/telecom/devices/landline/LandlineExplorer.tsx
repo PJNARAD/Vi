@@ -12,19 +12,21 @@ import {
   Maximize2,
   Minimize2,
   Pause,
-  Phone,
   Play,
   RotateCcw,
   Search,
   Share2,
-  X,
 } from "lucide-react";
 import { Viewport } from "../../../shared/Viewport";
 import type { Bounds, CameraPreset } from "../../../shared/mapping";
 import { captureScreenshot } from "../../../shared/capture";
 import { useCameraStore } from "../../../../store/useCameraStore";
 import { useImmersiveMode } from "../../../../hooks/useImmersiveMode";
-import { useMediaQuery } from "../../../../hooks/useMediaQuery";
+import {
+  ExplorerShell,
+  useExplorerPanel,
+} from "../../../../components/layout/ExplorerShell";
+import { ExplorerPlayback } from "../../../../components/layout/ExplorerPlayback";
 import { Slider } from "../../../../components/controls/Controls";
 import { copyText, downloadBlob } from "../../../../utils/clipboard";
 import { buildShareUrl } from "../../../../app/urlState";
@@ -128,15 +130,9 @@ export function LandlineExplorer({
     requestAnimationFrame(() => pcbOpener.current?.focus());
   }, []);
   const fullscreen = useImmersiveMode(root);
-  const mobile = useMediaQuery("(max-width: 1199px)");
   const params = telecomParams.use((v) => v);
   const cameraPreset = useCameraStore((s) => s.activePreset);
-  const [left, setLeft] = useState(true),
-    [right, setRight] = useState(true),
-    [rightTab, setRightTab] = useState<"component" | "lab">("lab");
-  const [mobileSheet, setMobileSheet] = useState<
-    "none" | "browser" | "component" | "lab"
-  >("none");
+  const { panel, setPanel } = useExplorerPanel();
   const [query, setQuery] = useState(""),
     [category, setCategory] = useState("All"),
     [hidden, setHidden] = useState<string[]>([]),
@@ -145,8 +141,7 @@ export function LandlineExplorer({
     [clipPosition, setClipPosition] = useState(0),
     [focused, setFocused] = useState(false),
     [focusNonce, setFocusNonce] = useState(0);
-  const [tools, setTools] = useState(false),
-    [captureBusy, setCaptureBusy] = useState(false);
+  const [captureBusy, setCaptureBusy] = useState(false);
   const [supply, setSupply] = useState(48),
     [loopResistance, setLoopResistance] = useState(1200),
     [setResistance, setSetResistance] = useState(300);
@@ -199,12 +194,10 @@ export function LandlineExplorer({
       setIsolated((prev) => (prev ? id : null));
       setFocused(false);
       if (openInfo) {
-        setRight(true);
-        setRightTab("component");
-        if (mobile) setMobileSheet("component");
+        setPanel("component");
       }
     },
-    [definition, mobile],
+    [definition, setPanel],
   );
   const press = (key: string) => {
     sim.dispatch({ type: "digit", digit: key });
@@ -322,11 +315,20 @@ export function LandlineExplorer({
     };
   }, [focused, component, params.separation, sim.call.offHook]);
   useEffect(() => {
-    if (focusNonce) useCameraStore.getState().requestFit();
+    if (!focusNonce) return;
+    // Fit after a docked panel has closed and ResizeObserver has committed the
+    // new canvas dimensions; fitting the previous aspect can crop the part.
+    let next = 0;
+    const frame = requestAnimationFrame(() => {
+      next = requestAnimationFrame(() =>
+        useCameraStore.getState().requestFit(),
+      );
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+      cancelAnimationFrame(next);
+    };
   }, [focusNonce]);
-  useEffect(() => {
-    if (mobile) useCameraStore.getState().requestFit();
-  }, [mobileSheet, mobile]);
   useEffect(() => {
     if (params.part && !component) telecomParams.set({ part: "" });
   }, [params.part, component]);
@@ -347,12 +349,6 @@ export function LandlineExplorer({
     sim.seek(0);
     useCameraStore.getState().requestReset();
   };
-  const showLab = () => {
-    setRight(true);
-    setRightTab("lab");
-    setMobileSheet("lab");
-  };
-  const [help, setHelp] = useState(false);
   const capture = async () => {
     setCaptureBusy(true);
     try {
@@ -366,123 +362,458 @@ export function LandlineExplorer({
   return (
     <div
       ref={root}
-      className={`tl tl-explorer ${sim.playing ? "tl--playing" : ""}`}
+      className={`tl tl-explorer tl-lens ${fullscreen.active ? "lens-immersive" : ""}`}
       data-testid="telecom-explorer"
     >
       <div className="tl-main-shell" inert={pcbOpen}>
-        <header className="tl-header">
-          <button
-            className="tl-icon"
-            onClick={onExit}
-            aria-label="Back to device catalogue"
-            title="Back to device catalogue"
-          >
-            <ArrowLeft size={19} />
-          </button>
-          <span className="tl-brand-mark">
-            <Phone size={18} />
-          </span>
-          <div>
-            <span className="tl-eyebrow">TELECOMMUNICATION LAB / 01</span>
-            <h1>{definition.name}</h1>
-          </div>
-          <span className="tl-header-tag">ANALOG · LINE POWERED</span>
-          <div className="tl-header-actions">
-            <button
-              onClick={() =>
-                void copyText(buildShareUrl(), "Telephone scene link copied")
-              }
-              aria-label="Share telephone scene"
-            >
-              <Share2 size={16} />
-            </button>
-            <button
-              disabled={
-                captureBusy ||
-                !["device", "system"].includes(params.perspective)
-              }
-              onClick={() => void capture()}
-              aria-label="Save telephone screenshot"
-            >
-              <Camera size={16} />
-            </button>
-            <button
-              onClick={() => setHelp((v) => !v)}
-              aria-expanded={help}
-              aria-label="Telephone controls help"
-            >
-              <BookOpen size={16} />
-            </button>
-            <button
-              onClick={() => void fullscreen.toggle()}
-              aria-label={
-                fullscreen.active
-                  ? "Exit telephone fullscreen"
-                  : "Enter telephone fullscreen"
-              }
-            >
-              {fullscreen.active ? (
-                <Minimize2 size={17} />
-              ) : (
-                <Maximize2 size={17} />
-              )}
-            </button>
-          </div>
-        </header>
-        {help && (
-          <div
-            className="tl-help"
-            role="region"
-            aria-label="Telephone controls help"
-          >
-            <button
-              className="tl-icon"
-              onClick={() => setHelp(false)}
-              aria-label="Close telephone help"
-            >
-              <X size={17} />
-            </button>
-            <strong>Explore with intent.</strong>
-            <p>
-              Drag to orbit · right-drag / two fingers to pan · scroll / pinch
-              to zoom. Search a part or tap its 3D mesh. Explode separates the
-              assembly. Component, schematic and network selections stay linked.
-              Run or scrub a guided sequence, or use the manual call controls.
-              Sound is opt-in. Escape exits browser fullscreen; Back returns to
-              the catalogue.
-            </p>
-            <p className="tl-safety">
-              Virtual models only. Real telephone ringing voltages and surges
-              can be hazardous. Do not connect homemade circuits or touch
-              exposed line wires.
-            </p>
-          </div>
-        )}
-        <nav className="tl-perspectives" aria-label="Communication perspective">
-          {(
-            [
-              ["device", "Device"],
-              ["circuit", "Circuit"],
-              ["human", "Human"],
-              ["network", "Network"],
-              ["system", "Complete system"],
-            ] as [Perspective, string][]
-          ).map(([id, title]) => (
-            <button
-              key={id}
-              aria-pressed={params.perspective === id}
-              onClick={() => telecomParams.set({ perspective: id })}
-            >
-              {title}
-            </button>
-          ))}
-          <span>REPRESENTATIVE MODEL · NOT A REPAIR GUIDE</span>
-        </nav>
-        <div
-          className={`tl-workspace ${mobileSheet !== "none" ? "tl-workspace--sheet" : ""}`}
+        <ExplorerShell
+          title={definition.name}
+          eyebrow="ENGINEERING / INSIDE THE PHONE"
+          panel={panel}
+          onPanelChange={setPanel}
+          headerActions={
+            <>
+              <button
+                className="explorer-tool"
+                onClick={onExit}
+                aria-label="Back to device catalogue"
+                title="Back to device catalogue"
+              >
+                <ArrowLeft size={18} />
+              </button>
+              <ExplorerPlayback
+                clock={sim.clock}
+                label="telephone simulation"
+              />
+            </>
+          }
+          panels={[
+            {
+              id: "browser",
+              title: "Parts",
+              icon: Search,
+              content: (
+                <div className="tl-lens-parts">
+                  {" "}
+                  <h2>Look a little closer.</h2>
+                  <div className="tl-search">
+                    <Search size={15} />
+                    <input
+                      aria-label="Search telephone components"
+                      value={query}
+                      placeholder="Search parts, materials, functions…"
+                      onChange={(e) => setQuery(e.target.value)}
+                    />
+                  </div>
+                  <select
+                    aria-label="Component category"
+                    value={category}
+                    onChange={(e) => setCategory(e.target.value)}
+                  >
+                    <option>All</option>
+                    {CATEGORIES.map((c) => (
+                      <option key={c}>{c}</option>
+                    ))}
+                  </select>
+                  <div className="tl-component-list">
+                    {definition.components
+                      .filter(
+                        (c) =>
+                          (category === "All" || c.category === category) &&
+                          `${c.name} ${c.designator} ${c.category} ${c.lesson.definition} ${c.lesson.materials}`
+                            .toLowerCase()
+                            .includes(query.toLowerCase()),
+                      )
+                      .map((c) => (
+                        <div
+                          key={c.id}
+                          className={`tl-browser-row ${c.id === component?.id ? "is-selected" : ""}`}
+                        >
+                          <button
+                            onClick={() => choose(c.id)}
+                            aria-pressed={c.id === component?.id}
+                            data-testid={`part-${c.id}`}
+                          >
+                            <span
+                              className="tl-part-dot"
+                              style={{ background: c.color }}
+                            />
+                            <span>
+                              <strong>{c.name}</strong>
+                              <small>
+                                {c.designator} /{" "}
+                                {c.physical ? c.category : "logical region"}
+                              </small>
+                            </span>
+                          </button>
+                          <button
+                            className="tl-icon"
+                            onClick={() =>
+                              setHidden((v) =>
+                                v.includes(c.id)
+                                  ? v.filter((id) => id !== c.id)
+                                  : [...v, c.id],
+                              )
+                            }
+                            aria-label={`${hidden.includes(c.id) ? "Show" : "Hide"} ${c.name}`}
+                          >
+                            {hidden.includes(c.id) ? (
+                              <Eye size={13} />
+                            ) : (
+                              <Check size={13} />
+                            )}
+                          </button>
+                        </div>
+                      ))}
+                  </div>
+                  <footer>
+                    <small>
+                      Dashed functional regions live inside shared ICs. Geometry
+                      and dimensions are illustrative.
+                    </small>
+                  </footer>
+                </div>
+              ),
+            },
+            {
+              id: "component",
+              title: "Inspect",
+              icon: Box,
+              content: (
+                <>
+                  {" "}
+                  <ComponentInfo
+                    definition={definition}
+                    component={component}
+                    select={choose}
+                    focus={() => {
+                      setFocused(true);
+                      setFocusNonce((v) => v + 1);
+                      setPanel(null);
+                    }}
+                    isolate={() => {
+                      setIsolated(component?.id ?? null);
+                      setFocused(true);
+                      setFocusNonce((v) => v + 1);
+                      setPanel(null);
+                    }}
+                    hidden={hidden.includes(component?.id ?? "")}
+                    toggleHidden={() => {
+                      if (component)
+                        setHidden((v) =>
+                          v.includes(component.id)
+                            ? v.filter((id) => id !== component.id)
+                            : [...v, component.id],
+                        );
+                    }}
+                  />
+                </>
+              ),
+            },
+            {
+              id: "lab",
+              title: "Labs",
+              icon: BookOpen,
+              content: (
+                <>
+                  <div className="tl-timeline">
+                    <select
+                      aria-label="Functional simulation"
+                      value={params.scenario}
+                      onChange={(e) => {
+                        telecomParams.set({
+                          scenario: e.target.value as typeof params.scenario,
+                        });
+                      }}
+                    >
+                      {definition.scenarios.map((s) => (
+                        <option key={s.id} value={s.id}>
+                          {s.title}
+                        </option>
+                      ))}
+                    </select>
+                    <button
+                      className="tl-icon"
+                      onClick={() =>
+                        sim.playing
+                          ? sim.clock.getState().pause()
+                          : sim.clock.getState().play()
+                      }
+                      aria-label={
+                        sim.playing
+                          ? "Pause telephone simulation"
+                          : "Play telephone simulation"
+                      }
+                    >
+                      {sim.playing ? <Pause size={16} /> : <Play size={16} />}
+                    </button>
+                    <button
+                      className="tl-icon"
+                      onClick={() => sim.seek(0)}
+                      aria-label="Restart telephone timeline"
+                    >
+                      <RotateCcw size={15} />
+                    </button>
+                    <input
+                      type="range"
+                      min={0}
+                      max={scenario.duration}
+                      step={0.1}
+                      value={sim.time}
+                      onChange={(e) => sim.seek(+e.target.value)}
+                      aria-label="Telephone simulation time"
+                    />
+                    <output>
+                      {sim.time.toFixed(1)} / {scenario.duration}s
+                    </output>
+                  </div>
+                  <p className="tl-lens-phase">
+                    {sim.call.phase.toUpperCase()}
+                  </p>
+                  <p>
+                    Loop current: {(signals.current * 1000).toFixed(1)} mA ·{" "}
+                    {signals.tx ? "TX available" : "TX silent"} ·{" "}
+                    {signals.rx ? "RX available" : "RX silent"}
+                  </p>
+                  <Laboratories
+                    definition={definition}
+                    scenario={scenario}
+                    sim={sim}
+                    failure={params.failure}
+                    setFailure={(failure) => telecomParams.set({ failure })}
+                    select={(id) => choose(id, false)}
+                    press={press}
+                    tone={tone}
+                    electrical={{
+                      supply,
+                      loopResistance,
+                      setResistance,
+                      setSupply,
+                      setLoopResistance,
+                      setSetResistance,
+                    }}
+                  />
+                </>
+              ),
+            },
+            {
+              id: "view",
+              title: "View tools",
+              icon: Focus,
+              content: (
+                <>
+                  {" "}
+                  <Slider
+                    label="Exploded separation"
+                    value={params.separation}
+                    min={0}
+                    max={1}
+                    step={0.01}
+                    onChange={(separation) => {
+                      setFocused(false);
+                      telecomParams.set({ separation });
+                    }}
+                  />
+                  <label className="tl-check">
+                    <input
+                      type="checkbox"
+                      checked={params.transparent}
+                      onChange={(e) =>
+                        telecomParams.set({ transparent: e.target.checked })
+                      }
+                    />{" "}
+                    Transparent casing
+                  </label>
+                  <label className="tl-check">
+                    <input
+                      type="checkbox"
+                      checked={params.xray}
+                      onChange={(e) =>
+                        telecomParams.set({ xray: e.target.checked })
+                      }
+                    />{" "}
+                    X-ray style (not an X-ray scan)
+                  </label>
+                  <label className="tl-check">
+                    <input
+                      type="checkbox"
+                      checked={params.labels}
+                      onChange={(e) =>
+                        telecomParams.set({ labels: e.target.checked })
+                      }
+                    />{" "}
+                    Component labels
+                  </label>
+                  <label className="tl-field">
+                    Clipping plane
+                    <select
+                      aria-label="Telephone clipping plane"
+                      value={clip}
+                      onChange={(e) => setClip(e.target.value as typeof clip)}
+                    >
+                      <option value="none">None</option>
+                      <option value="x">X / side cut</option>
+                      <option value="y">Y / horizontal cut</option>
+                      <option value="z">Z / front cut</option>
+                    </select>
+                  </label>
+                  {clip !== "none" && (
+                    <Slider
+                      label="Clip offset"
+                      value={clipPosition}
+                      min={-5}
+                      max={6}
+                      step={0.1}
+                      onChange={setClipPosition}
+                    />
+                  )}
+                  <label className="tl-field">
+                    Camera preset
+                    <select
+                      aria-label="Telephone camera preset"
+                      value={cameraPreset ?? "custom"}
+                      onChange={(e) => {
+                        setFocused(false);
+                        const p = PRESETS.find((p) => p.id === e.target.value)!;
+                        useCameraStore
+                          .getState()
+                          .requestPreset(p.id, p.projection);
+                      }}
+                    >
+                      {PRESETS.map((p) => (
+                        <option value={p.id} key={p.id}>
+                          {p.label}
+                        </option>
+                      ))}
+                      <option value="custom" disabled>
+                        Custom orbit
+                      </option>
+                    </select>
+                  </label>
+                  <button
+                    onClick={() => {
+                      setFocused(false);
+                      setFocusNonce((v) => v + 1);
+                    }}
+                  >
+                    Fit complete assembly
+                  </button>
+                  <button
+                    onClick={() => {
+                      setIsolated(null);
+                      setHidden([]);
+                    }}
+                  >
+                    Show all components
+                  </button>
+                  <button
+                    onClick={() => {
+                      setFocused(false);
+                      useCameraStore.getState().requestReset();
+                    }}
+                  >
+                    Reset camera
+                  </button>
+                  <nav
+                    className="tl-perspectives"
+                    aria-label="Communication perspective"
+                  >
+                    {(
+                      [
+                        ["device", "Device"],
+                        ["circuit", "Circuit"],
+                        ["human", "Human"],
+                        ["network", "Network"],
+                        ["system", "Complete system"],
+                      ] as [Perspective, string][]
+                    ).map(([id, title]) => (
+                      <button
+                        key={id}
+                        aria-pressed={params.perspective === id}
+                        onClick={() => telecomParams.set({ perspective: id })}
+                      >
+                        {title}
+                      </button>
+                    ))}
+                    <span>REPRESENTATIVE MODEL · NOT A REPAIR GUIDE</span>
+                  </nav>
+                  <p>
+                    Drag to orbit · pinch to zoom · right-drag to pan.
+                    Representative virtual model, not a repair guide. Real
+                    ringing voltages and surges can be hazardous.
+                  </p>
+                  <button
+                    onClick={() =>
+                      void copyText(
+                        buildShareUrl(),
+                        "Telephone scene link copied",
+                      )
+                    }
+                    aria-label="Share telephone scene"
+                  >
+                    <Share2 size={16} /> Share scene
+                  </button>
+                  <button
+                    disabled={
+                      captureBusy ||
+                      !["device", "system"].includes(params.perspective)
+                    }
+                    onClick={() => void capture()}
+                    aria-label="Save telephone screenshot"
+                  >
+                    <Camera size={16} /> Save image
+                  </button>
+                  <button onClick={reset} aria-label="Reset telephone model">
+                    <RotateCcw size={16} /> Reset model
+                  </button>
+                </>
+              ),
+            },
+          ]}
+          actions={[
+            {
+              id: "pcb",
+              label: "Inspect landline PCB",
+              icon: CircuitBoard,
+              onClick: () => {
+                pcbOpener.current = document.activeElement as HTMLButtonElement;
+                openPcb();
+              },
+            },
+            {
+              id: "explode",
+              label: params.separation > 0.01 ? "Assemble" : "Explode",
+              icon: Layers3,
+              active: params.separation > 0.01,
+              onClick: () => {
+                setFocused(false);
+                telecomParams.set({
+                  separation: params.separation > 0.01 ? 0 : 1,
+                });
+                setFocusNonce((v) => v + 1);
+              },
+            },
+            {
+              id: "immersive",
+              label: fullscreen.active
+                ? "Exit telephone fullscreen"
+                : "Enter telephone fullscreen",
+              icon: fullscreen.active ? Minimize2 : Maximize2,
+              onClick: () => void fullscreen.toggle(),
+            },
+          ]}
+          footer={
+            component ? (
+              <button className="chip" onClick={() => setPanel("component")}>
+                Inspect {component.name} →
+              </button>
+            ) : (
+              "Drag to orbit · select a part · explore inside"
+            )
+          }
         >
           <div
-            className={`tl-stage ${params.perspective === "system" ? "tl-stage--system" : ""}`}
+            className={`tl-lens-stage ${params.perspective === "system" ? "tl-lens-stage--system" : ""}`}
           >
             {!pcbOpen && ["device", "system"].includes(params.perspective) && (
               <Viewport
@@ -539,459 +870,7 @@ export function LandlineExplorer({
               />
             )}
           </div>
-          <div className="tl-stage-caption">
-            <span>
-              <i />{" "}
-              {params.separation > 0.02
-                ? "ASSEMBLY / EXPLODED"
-                : "ASSEMBLY / INTACT"}{" "}
-              · {definition.components.length} selectable elements
-            </span>
-            <span>
-              {params.perspective === "device"
-                ? "DRAG TO ORBIT · SCROLL TO ZOOM"
-                : "ONE STATE · LINKED PERSPECTIVES"}
-            </span>
-          </div>
-          {(left || mobileSheet === "browser") && (
-            <aside
-              className={`tl-panel tl-browser ${mobileSheet === "browser" ? "tl-panel--mobile-open" : ""}`}
-              aria-label="Telephone component browser"
-            >
-              <header>
-                <span className="tl-eyebrow">ASSEMBLY INDEX</span>
-                <button
-                  className="tl-icon"
-                  onClick={() => {
-                    setLeft(false);
-                    setMobileSheet("none");
-                  }}
-                  aria-label="Close component browser"
-                >
-                  <X size={16} />
-                </button>
-              </header>
-              <h2>Look a little closer.</h2>
-              <div className="tl-search">
-                <Search size={15} />
-                <input
-                  aria-label="Search telephone components"
-                  value={query}
-                  placeholder="Search parts, materials, functions…"
-                  onChange={(e) => setQuery(e.target.value)}
-                />
-              </div>
-              <select
-                aria-label="Component category"
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
-              >
-                <option>All</option>
-                {CATEGORIES.map((c) => (
-                  <option key={c}>{c}</option>
-                ))}
-              </select>
-              <div className="tl-component-list">
-                {definition.components
-                  .filter(
-                    (c) =>
-                      (category === "All" || c.category === category) &&
-                      `${c.name} ${c.designator} ${c.category} ${c.lesson.definition} ${c.lesson.materials}`
-                        .toLowerCase()
-                        .includes(query.toLowerCase()),
-                  )
-                  .map((c) => (
-                    <div
-                      key={c.id}
-                      className={`tl-browser-row ${c.id === component?.id ? "is-selected" : ""}`}
-                    >
-                      <button
-                        onClick={() => choose(c.id)}
-                        aria-pressed={c.id === component?.id}
-                        data-testid={`part-${c.id}`}
-                      >
-                        <span
-                          className="tl-part-dot"
-                          style={{ background: c.color }}
-                        />
-                        <span>
-                          <strong>{c.name}</strong>
-                          <small>
-                            {c.designator} /{" "}
-                            {c.physical ? c.category : "logical region"}
-                          </small>
-                        </span>
-                      </button>
-                      <button
-                        className="tl-icon"
-                        onClick={() =>
-                          setHidden((v) =>
-                            v.includes(c.id)
-                              ? v.filter((id) => id !== c.id)
-                              : [...v, c.id],
-                          )
-                        }
-                        aria-label={`${hidden.includes(c.id) ? "Show" : "Hide"} ${c.name}`}
-                      >
-                        {hidden.includes(c.id) ? (
-                          <Eye size={13} />
-                        ) : (
-                          <Check size={13} />
-                        )}
-                      </button>
-                    </div>
-                  ))}
-              </div>
-              <footer>
-                <small>
-                  Dashed functional regions live inside shared ICs. Geometry and
-                  dimensions are illustrative.
-                </small>
-              </footer>
-            </aside>
-          )}
-          {(right || mobileSheet === "component" || mobileSheet === "lab") && (
-            <aside
-              className={`tl-panel tl-information ${["component", "lab"].includes(mobileSheet) ? "tl-panel--mobile-open" : ""}`}
-              aria-label="Telephone information and laboratories"
-            >
-              <header>
-                <div className="tl-panel-tabs">
-                  <button
-                    aria-pressed={rightTab === "component"}
-                    onClick={() => {
-                      setRightTab("component");
-                      if (mobile) setMobileSheet("component");
-                    }}
-                  >
-                    Component
-                  </button>
-                  <button aria-pressed={rightTab === "lab"} onClick={showLab}>
-                    Laboratories
-                  </button>
-                </div>
-                <button
-                  className="tl-icon"
-                  onClick={() => {
-                    setRight(false);
-                    setMobileSheet("none");
-                  }}
-                  aria-label="Close telephone information"
-                >
-                  <X size={16} />
-                </button>
-              </header>
-              <div className="tl-panel-scroll">
-                {rightTab === "component" ? (
-                  <ComponentInfo
-                    definition={definition}
-                    component={component}
-                    select={choose}
-                    focus={() => {
-                      setFocused(true);
-                      setFocusNonce((v) => v + 1);
-                      if (mobile) setMobileSheet("none");
-                    }}
-                    isolate={() => {
-                      setIsolated(component?.id ?? null);
-                      setFocused(true);
-                      setFocusNonce((v) => v + 1);
-                      if (mobile) setMobileSheet("none");
-                    }}
-                    hidden={hidden.includes(component?.id ?? "")}
-                    toggleHidden={() => {
-                      if (component)
-                        setHidden((v) =>
-                          v.includes(component.id)
-                            ? v.filter((id) => id !== component.id)
-                            : [...v, component.id],
-                        );
-                    }}
-                  />
-                ) : (
-                  <Laboratories
-                    definition={definition}
-                    scenario={scenario}
-                    sim={sim}
-                    failure={params.failure}
-                    setFailure={(failure) => telecomParams.set({ failure })}
-                    select={(id) => choose(id, false)}
-                    press={press}
-                    tone={tone}
-                    electrical={{
-                      supply,
-                      loopResistance,
-                      setResistance,
-                      setSupply,
-                      setLoopResistance,
-                      setSetResistance,
-                    }}
-                  />
-                )}
-              </div>
-            </aside>
-          )}
-          <div
-            className={`tl-readout ${left ? "tl-readout--left" : ""}`}
-            aria-live="off"
-          >
-            <span>
-              {signals.blocked
-                ? "LOOP INTERRUPTED"
-                : sim.call.phase.toUpperCase()}
-            </span>
-            <strong>
-              {(signals.current * 1000).toFixed(1)}
-              <small> mA</small>
-            </strong>
-            <span>VIRTUAL LOOP CURRENT</span>
-            <div>
-              <i className={signals.tx ? "is-on" : ""} /> TX{" "}
-              <i className={signals.rx ? "is-on" : ""} /> RX{" "}
-              {signals.ringing && (
-                <b>RING {signals.audibleRing ? "ACTIVE" : "SILENT"}</b>
-              )}
-            </div>
-          </div>
-        </div>
-        <div className="tl-timeline">
-          <select
-            aria-label="Functional simulation"
-            value={params.scenario}
-            onChange={(e) => {
-              telecomParams.set({
-                scenario: e.target.value as typeof params.scenario,
-              });
-              showLab();
-            }}
-          >
-            {definition.scenarios.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.title}
-              </option>
-            ))}
-          </select>
-          <button
-            className="tl-icon"
-            onClick={() =>
-              sim.playing
-                ? sim.clock.getState().pause()
-                : sim.clock.getState().play()
-            }
-            aria-label={
-              sim.playing
-                ? "Pause telephone simulation"
-                : "Play telephone simulation"
-            }
-          >
-            {sim.playing ? <Pause size={16} /> : <Play size={16} />}
-          </button>
-          <button
-            className="tl-icon"
-            onClick={() => sim.seek(0)}
-            aria-label="Restart telephone timeline"
-          >
-            <RotateCcw size={15} />
-          </button>
-          <input
-            type="range"
-            min={0}
-            max={scenario.duration}
-            step={0.1}
-            value={sim.time}
-            onChange={(e) => sim.seek(+e.target.value)}
-            aria-label="Telephone simulation time"
-          />
-          <output>
-            {sim.time.toFixed(1)} / {scenario.duration}s
-          </output>
-        </div>
-        <footer className="tl-controlbar">
-          <div>
-            <button
-              aria-pressed={left}
-              onClick={() => {
-                setLeft((v) => !v);
-                setMobileSheet((v) => (v === "browser" ? "none" : "browser"));
-              }}
-            >
-              <Search size={15} />
-              <span>Parts</span>
-            </button>
-            <button
-              onClick={() => {
-                setRight(true);
-                setRightTab("component");
-                setMobileSheet((v) =>
-                  v === "component" ? "none" : "component",
-                );
-              }}
-            >
-              <Box size={15} />
-              <span>Inspect</span>
-            </button>
-            <button
-              ref={pcbOpener}
-              onClick={openPcb}
-              aria-haspopup="dialog"
-              aria-label="Inspect landline PCB"
-            >
-              <CircuitBoard size={15} />
-              <span>PCB</span>
-            </button>
-            <button onClick={showLab}>
-              <BookOpen size={15} />
-              <span>Labs</span>
-            </button>
-          </div>
-          <div>
-            <button
-              aria-pressed={params.separation > 0}
-              onClick={() => {
-                setFocused(false);
-                telecomParams.set({
-                  separation: params.separation > 0.01 ? 0 : 1,
-                });
-                setFocusNonce((v) => v + 1);
-              }}
-            >
-              <Layers3 size={15} />
-              <span>{params.separation > 0.01 ? "Assemble" : "Explode"}</span>
-            </button>
-            <button aria-expanded={tools} onClick={() => setTools((v) => !v)}>
-              <Focus size={15} />
-              <span>View tools</span>
-            </button>
-            <button onClick={reset} aria-label="Reset telephone model">
-              <RotateCcw size={15} />
-              <span>Reset</span>
-            </button>
-          </div>
-          <span className="tl-controlbar-note">
-            COPPER → CURRENT → CONVERSATION
-          </span>
-        </footer>
-        {tools && (
-          <section className="tl-view-tools" aria-label="Telephone view tools">
-            <header>
-              <strong>MODEL / VIEW</strong>
-              <button
-                className="tl-icon"
-                aria-label="Close telephone view tools"
-                onClick={() => setTools(false)}
-              >
-                <X size={16} />
-              </button>
-            </header>
-            <Slider
-              label="Exploded separation"
-              value={params.separation}
-              min={0}
-              max={1}
-              step={0.01}
-              onChange={(separation) => {
-                setFocused(false);
-                telecomParams.set({ separation });
-              }}
-            />
-            <label className="tl-check">
-              <input
-                type="checkbox"
-                checked={params.transparent}
-                onChange={(e) =>
-                  telecomParams.set({ transparent: e.target.checked })
-                }
-              />{" "}
-              Transparent casing
-            </label>
-            <label className="tl-check">
-              <input
-                type="checkbox"
-                checked={params.xray}
-                onChange={(e) => telecomParams.set({ xray: e.target.checked })}
-              />{" "}
-              X-ray style (not an X-ray scan)
-            </label>
-            <label className="tl-check">
-              <input
-                type="checkbox"
-                checked={params.labels}
-                onChange={(e) =>
-                  telecomParams.set({ labels: e.target.checked })
-                }
-              />{" "}
-              Component labels
-            </label>
-            <label className="tl-field">
-              Clipping plane
-              <select
-                aria-label="Telephone clipping plane"
-                value={clip}
-                onChange={(e) => setClip(e.target.value as typeof clip)}
-              >
-                <option value="none">None</option>
-                <option value="x">X / side cut</option>
-                <option value="y">Y / horizontal cut</option>
-                <option value="z">Z / front cut</option>
-              </select>
-            </label>
-            {clip !== "none" && (
-              <Slider
-                label="Clip offset"
-                value={clipPosition}
-                min={-5}
-                max={6}
-                step={0.1}
-                onChange={setClipPosition}
-              />
-            )}
-            <label className="tl-field">
-              Camera preset
-              <select
-                aria-label="Telephone camera preset"
-                value={cameraPreset ?? "custom"}
-                onChange={(e) => {
-                  setFocused(false);
-                  const p = PRESETS.find((p) => p.id === e.target.value)!;
-                  useCameraStore.getState().requestPreset(p.id, p.projection);
-                }}
-              >
-                {PRESETS.map((p) => (
-                  <option value={p.id} key={p.id}>
-                    {p.label}
-                  </option>
-                ))}
-                <option value="custom" disabled>
-                  Custom orbit
-                </option>
-              </select>
-            </label>
-            <button
-              onClick={() => {
-                setFocused(false);
-                setFocusNonce((v) => v + 1);
-              }}
-            >
-              Fit complete assembly
-            </button>
-            <button
-              onClick={() => {
-                setIsolated(null);
-                setHidden([]);
-              }}
-            >
-              Show all components
-            </button>
-            <button
-              onClick={() => {
-                setFocused(false);
-                useCameraStore.getState().requestReset();
-              }}
-            >
-              Reset camera
-            </button>
-          </section>
-        )}
+        </ExplorerShell>
       </div>
       {pcbOpen && (
         <PCBModal

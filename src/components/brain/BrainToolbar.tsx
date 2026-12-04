@@ -82,6 +82,7 @@ export function BrainToolbar({ intersections }: { intersections: string[] }) {
           </button>
           <button
             className="btn btn--small"
+            aria-label="Reset entire brain model"
             onClick={() => {
               state.resetBrainView();
               setReset(false);

@@ -61,7 +61,7 @@ export function Slider({ label, value, min, max, step = 0.01, onChange, unit, ti
               onBlur={(e) => { if (draft !== null) commit(e.target.value); }}
               onKeyDown={(e) => {
                 if (e.key === 'Enter') commit((e.target as HTMLInputElement).value);
-                if (e.key === 'Escape') setDraft(null);
+                if (e.key === 'Escape') { e.stopPropagation(); setDraft(null); }
               }}
             />
           ) : (
@@ -190,7 +190,7 @@ export function NumberField({ label, value, onChange, step = 0.1, min, max, widt
         onBlur={(e) => commit(e.target.value)}
         onKeyDown={(e) => {
           if (e.key === 'Enter') commit((e.target as HTMLInputElement).value);
-          if (e.key === 'Escape') setDraft(null);
+          if (e.key === 'Escape') { e.stopPropagation(); setDraft(null); }
         }}
       />
     </span>
@@ -253,7 +253,7 @@ export function ExpressionInput({ label, value, onCommit, error, variables, exam
         onBlur={() => draft !== value && onCommit(draft)}
         onKeyDown={(e) => {
           if (e.key === 'Enter') onCommit(draft);
-          if (e.key === 'Escape') setDraft(value);
+          if (e.key === 'Escape') { e.stopPropagation(); setDraft(value); }
         }}
       />
       {error ? (

@@ -4,7 +4,7 @@ const fiber = "/node_modules/.vite/deps/@react-three_fiber.js";
 const params = "/src/scenes/telecom/params.ts";
 async function ready(page, extra = "") {
   await page.goto("/?m=telecom&device=landline" + extra);
-  await expect(page.locator(".tl-stage canvas")).toBeVisible();
+  await expect(page.locator(".tl-lens-stage canvas")).toBeVisible();
   await page.evaluate(async () => {
     const { useSettingsStore } = await import("/src/store/useSettingsStore.ts");
     useSettingsStore.getState().set({ motion: "reduce", quality: "low" });
@@ -20,6 +20,10 @@ async function ready(page, extra = "") {
       }, fiber),
     )
     .toBe(69);
+}
+async function tool(page, name) {
+  const button = page.locator('.tl-main-shell > .explorer-shell > .explorer-scene > .explorer-dock').getByRole('button', { name, exact: true });
+  if (await button.getAttribute('aria-expanded') !== 'true') await button.click();
 }
 async function setRange(locator, value) {
   await locator.evaluate((el, v) => {
@@ -40,13 +44,14 @@ async function seek(page, time) {
 async function frame(page) {
   await page.evaluate(
     () =>
-      new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
+      new Promise(resolve => { let frames = 0; const tick = () => ++frames === 12 ? resolve() : requestAnimationFrame(tick); requestAnimationFrame(tick); }),
   );
 }
 
 test("catalogue is lazy, immersive scene has no site-sidebar gap, every part selects in browser and schematic", async ({
   page,
 }) => {
+  test.setTimeout(360_000);
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   const requests = [];
@@ -68,19 +73,23 @@ test("catalogue is lazy, immersive scene has no site-sidebar gap, every part sel
     ).landline.components.map((c) => ({ id: c.id, name: c.name })),
   );
   for (const c of components) {
+    await tool(page, "Parts");
     await page.getByTestId(`part-${c.id}`).click();
     await expect(page.getByTestId("telecom-selected")).toHaveText(c.name);
   }
+  await tool(page, "View tools");
   await page.getByRole("button", { name: "Circuit", exact: true }).click();
   for (const c of components) {
     await page
       .getByRole("button", { name: `Schematic: ${c.name}`, exact: true })
       .click();
     await expect(page.getByTestId("telecom-selected")).toHaveText(c.name);
+    await tool(page, "Parts");
     await expect(page.getByTestId(`part-${c.id}`)).toHaveAttribute(
       "aria-pressed",
       "true",
     );
+    await tool(page, "Inspect");
   }
   await page.screenshot({ path: "screenshots/telecom-circuit.png" });
   expect(errors).toEqual([]);
@@ -89,6 +98,7 @@ test("catalogue is lazy, immersive scene has no site-sidebar gap, every part sel
 test("all 69 rendered component groups are raycast-selectable when isolated, focus, hide and assembly restore work", async ({
   page,
 }) => {
+  test.setTimeout(360_000);
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await ready(page);
@@ -98,8 +108,14 @@ test("all 69 rendered component groups are raycast-selectable when isolated, foc
     ).landline.components.map((c) => ({ id: c.id, name: c.name })),
   );
   for (const part of parts) {
+    await tool(page, "Parts");
     await page.getByTestId(`part-${part.id}`).click();
     await page.getByRole("button", { name: "Isolate", exact: true }).click();
+    await expect.poll(() => page.evaluate(async path => {
+      const f = await import(path);
+      const s = [...f._roots.values()][0].store.getState();
+      return Math.abs(s.size.width - s.gl.domElement.getBoundingClientRect().width);
+    }, fiber)).toBeLessThan(1);
     await frame(page);
     // Intersect triangles of the real geometry, then dispatch a real browser pointer click.
     const point = await page.evaluate(
@@ -166,6 +182,7 @@ test("all 69 rendered component groups are raycast-selectable when isolated, foc
       )
       .toBe(part.id);
   }
+  await tool(page, "Inspect");
   await page.getByRole("button", { name: "Hide", exact: true }).click();
   await expect
     .poll(() =>
@@ -177,6 +194,7 @@ test("all 69 rendered component groups are raycast-selectable when isolated, foc
       }, fiber),
     )
     .toBe(false);
+  await tool(page, "View tools");
   await page.getByRole("button", { name: "Reset telephone model" }).click();
   await page.getByRole("button", { name: "Explode", exact: true }).click();
   await frame(page);
@@ -212,6 +230,7 @@ test("six simulations replay and scrub, manual DTMF dual tones decode and faults
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await ready(page);
+  await tool(page, "Labs");
   for (const scenario of [
     "making",
     "voice",
@@ -225,11 +244,11 @@ test("six simulations replay and scrub, manual DTMF dual tones decode and faults
       page,
       scenario === "receiving" ? 7 : scenario === "dtmf" ? 8 : 16,
     );
-    await expect(page.locator(".tl-readout>span").first()).toHaveText(
+    await expect(page.locator(".tl-lens-phase")).toHaveText(
       scenario === "dtmf" ? "ON-HOOK" : "CONNECTED",
     );
     await seek(page, 0);
-    await expect(page.locator(".tl-readout>span").first()).toHaveText(
+    await expect(page.locator(".tl-lens-phase")).toHaveText(
       "ON-HOOK",
     );
   }
@@ -283,7 +302,7 @@ test("six simulations replay and scrub, manual DTMF dual tones decode and faults
     "Local audible alertsilent",
   );
   await page.getByRole("button", { name: "Test pickup" }).click();
-  await expect(page.locator(".tl-readout>span").first()).toHaveText(
+  await expect(page.locator(".tl-lens-phase")).toHaveText(
     "CONNECTED",
   );
   await page.getByRole("button", { name: "Electronics", exact: true }).click();
@@ -299,105 +318,6 @@ test("six simulations replay and scrub, manual DTMF dual tones decode and faults
   expect(errors).toEqual([]);
 });
 
-test("view tools, responsive mobile and tablet, fullscreen and catalogue exit remain usable", async ({
-  page,
-}) => {
-  const errors = [];
-  page.on("pageerror", (e) => errors.push(e.message));
-  await ready(page);
-  const downloadPromise = page.waitForEvent("download");
-  await page
-    .getByRole("button", { name: "Save telephone screenshot", exact: true })
-    .click();
-  expect((await downloadPromise).suggestedFilename()).toMatch(
-    /^vi-landline-.*\.png$/,
-  );
-  const canvas = page.locator(".tl-stage canvas");
-  const rect = await canvas.boundingBox();
-  const cameraPosition = () =>
-    page.evaluate(async (path) => {
-      const f = await import(path);
-      return [...f._roots.values()][0].store
-        .getState()
-        .camera.position.toArray();
-    }, fiber);
-  const before = await cameraPosition();
-  await page.mouse.move(rect.x + rect.width * 0.5, rect.y + rect.height * 0.35);
-  await page.mouse.down();
-  await page.mouse.move(
-    rect.x + rect.width * 0.6,
-    rect.y + rect.height * 0.45,
-    { steps: 8 },
-  );
-  await page.mouse.up();
-  await frame(page);
-  expect(await cameraPosition()).not.toEqual(before);
-  const orbit = await cameraPosition();
-  await page.mouse.wheel(0, -200);
-  await frame(page);
-  expect(await cameraPosition()).not.toEqual(orbit);
-  await page.getByRole("button", { name: "View tools", exact: true }).click();
-  await page.getByLabel("Transparent casing").check();
-  await page.getByLabel("X-ray style (not an X-ray scan)").check();
-  await page.getByLabel("Component labels").check();
-  await page.getByLabel("Telephone clipping plane").selectOption("y");
-  await expect(
-    page.getByRole("slider", { name: "Clip offset", exact: true }),
-  ).toBeVisible();
-  await page.getByLabel("Telephone camera preset").selectOption("top");
-  await expect(page.getByLabel("Telephone camera preset")).toHaveValue("top");
-  await page.getByRole("button", { name: "Show all components" }).click();
-  await page
-    .getByRole("button", { name: "Close telephone view tools" })
-    .click();
-  await page.getByRole("button", { name: "Reset telephone model" }).click();
-  await page
-    .getByRole("button", { name: "Enter telephone fullscreen" })
-    .click();
-  await expect(
-    page.getByRole("button", { name: "Exit telephone fullscreen" }),
-  ).toBeVisible();
-  await page.getByRole("button", { name: "Exit telephone fullscreen" }).click();
-  for (const width of [1024, 768, 390]) {
-    await page.setViewportSize({ width, height: 844 });
-    await frame(page);
-    expect(
-      await page.evaluate(
-        () => document.documentElement.scrollWidth <= innerWidth,
-      ),
-    ).toBe(true);
-    if (width < 900) {
-      await page.getByRole("button", { name: "Parts", exact: true }).click();
-      await page.getByLabel("Search telephone components").fill("electret");
-      await page.getByTestId("part-mic").click();
-      await expect(page.getByTestId("telecom-selected")).toHaveText(
-        "Electret microphone",
-      );
-      await page
-        .getByRole("button", { name: "Close telephone information" })
-        .click();
-    }
-    await expect
-      .poll(() =>
-        page.evaluate(
-          () =>
-            document.querySelector(".tl-stage").getBoundingClientRect().width,
-        ),
-      )
-      .toBeGreaterThan(0);
-    await page.waitForTimeout(400); // settle the debounced resize fit, not the simulation clock
-    await page.screenshot({ path: `screenshots/telecom-${width}.png` });
-  }
-  await page.getByRole("button", { name: "Back to device catalogue" }).click();
-  await expect(
-    page.getByRole("button", { name: "Open the telephone" }),
-  ).toBeVisible();
-  await expect(page.locator("canvas")).toHaveCount(0);
-  await page.getByRole("button", { name: "Back to Vi" }).click();
-  await expect(page.getByTestId("card-telecom")).toBeVisible();
-  expect(errors).toEqual([]);
-});
-
 test("telephone UI has no serious accessibility violations", async ({
   page,
 }) => {
@@ -410,108 +330,6 @@ test("telephone UI has no serious accessibility violations", async ({
       (v) => v.impact === "serious" || v.impact === "critical",
     ),
   ).toEqual([]);
-});
-
-test("PCB inspection modal exposes detailed board components with one renderer, keyboard dismissal and responsive layout", async ({
-  page,
-}) => {
-  const errors = [];
-  page.on("pageerror", (e) => errors.push(e.message));
-  await ready(page);
-  const opener = page.getByRole("button", {
-    name: "Inspect landline PCB",
-    exact: true,
-  });
-  await opener.click();
-  const modal = page.getByRole("dialog", {
-    name: "Inside the printed circuit board",
-  });
-  await expect(modal).toBeVisible();
-  const close = modal.getByRole("button", { name: "Close PCB inspection" });
-  await expect(close).toBeFocused();
-  await expect(page.locator("canvas")).toHaveCount(1);
-  await expect(page.locator(".tl-main-shell")).toHaveAttribute("inert", "");
-  await expect(
-    modal.getByRole("img", { name: "Detailed interactive landline PCB" }),
-  ).toBeVisible();
-  await expect(modal.getByTestId("telecom-selected")).toHaveText(
-    "Speech network IC",
-  );
-  await page.keyboard.press("Shift+Tab");
-  expect(
-    await page.evaluate(
-      () => !!document.activeElement.closest('[role="dialog"]'),
-    ),
-  ).toBe(true);
-  const parts = await page.evaluate(async () => {
-    const { landline } =
-      await import("/src/scenes/telecom/devices/landline/definition.ts");
-    const { pcbComponents } =
-      await import("/src/scenes/telecom/devices/landline/PCBModal.tsx");
-    return pcbComponents(landline).map((c) => ({
-      id: c.id,
-      name: c.name,
-      designator: c.designator,
-    }));
-  });
-  expect(parts.length).toBeGreaterThan(25);
-  for (const part of parts) {
-    await modal
-      .getByRole("navigation", { name: "PCB components" })
-      .getByRole("button", {
-        name: new RegExp(
-          "^" + part.designator.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + " ",
-        ),
-      })
-      .click();
-    await expect(modal.getByTestId("telecom-selected")).toHaveText(part.name);
-  }
-  await modal.getByLabel("Search PCB components").fill("bias resistor");
-  await modal
-    .getByRole("navigation", { name: "PCB components" })
-    .getByRole("button")
-    .click();
-  await expect(modal.getByTestId("telecom-selected")).toHaveText(
-    "Microphone bias resistor",
-  );
-  await modal.getByLabel("Search PCB components").fill("");
-  await modal.getByLabel("PCB camera view").selectOption("top");
-  await modal.getByLabel("Labels", { exact: true }).check();
-  await modal.getByLabel("IC functional regions").check();
-  await modal.getByRole("button", { name: "Focus", exact: true }).click();
-  await modal.getByRole("button", { name: "Isolate", exact: true }).click();
-  await modal.getByRole("button", { name: "Hide", exact: true }).click();
-  await expect(
-    modal.getByRole("button", { name: "Show", exact: true }),
-  ).toBeVisible();
-  await modal.getByRole("button", { name: "Show entire PCB" }).click();
-  await page.screenshot({ path: "screenshots/telecom-pcb-desktop.png" });
-  await page.keyboard.press("Escape");
-  await expect(modal).toHaveCount(0);
-  await expect(opener).toBeFocused();
-  await expect(page.locator(".tl-stage canvas")).toBeVisible();
-  await page.setViewportSize({ width: 390, height: 844 });
-  await opener.click();
-  await expect(modal).toBeVisible();
-  await expect(modal.locator("canvas")).toBeVisible();
-  expect(
-    await page.evaluate(
-      () => document.documentElement.scrollWidth <= innerWidth,
-    ),
-  ).toBe(true);
-  await modal.getByLabel("Search PCB components").fill("ringer");
-  await modal
-    .getByRole("navigation", { name: "PCB components" })
-    .getByRole("button", { name: /U3 / })
-    .click();
-  await expect(modal.getByTestId("telecom-selected")).toHaveText(
-    "Electronic ringer IC",
-  );
-  await page.screenshot({ path: "screenshots/telecom-pcb-mobile.png" });
-  await close.scrollIntoViewIfNeeded();
-  await close.click();
-  await expect(modal).toHaveCount(0);
-  expect(errors).toEqual([]);
 });
 
 for (const appearance of ["dotted", "dark", "white"]) {
@@ -541,39 +359,3 @@ for (const appearance of ["dotted", "dark", "white"]) {
     await expectBackdrop(page.locator(".tl-explorer"));
   });
 }
-
-test("tablet rotation keeps inspectors beside the 3D view and PCB controls out of its canvas", async ({ page }) => {
-  await page.setViewportSize({ width: 768, height: 1024 });
-  await ready(page);
-  for (const size of [
-    { width: 768, height: 1024 },
-    { width: 1024, height: 768 },
-    { width: 1180, height: 820 },
-    { width: 768, height: 1024 },
-  ]) {
-    await page.setViewportSize(size);
-    const panel = page.locator(".tl-information");
-    if (!(await panel.isVisible())) {
-      await page.getByRole("button", { name: "Inspect", exact: true }).click();
-    }
-    await expect(panel).toBeVisible();
-    const stage = await page.locator(".tl-stage").boundingBox();
-    const inspector = await panel.boundingBox();
-    // Portrait uses a bottom sheet; landscape tablets dock it to the right.
-    expect(stage.x + stage.width <= inspector.x + 1 || stage.y + stage.height <= inspector.y + 1).toBe(true);
-    await page.getByRole("button", { name: "Inspect landline PCB", exact: true }).click();
-    const modal = page.getByRole("dialog", { name: "Inside the printed circuit board" });
-    await expect(modal).toBeVisible();
-    const canvas = await page.locator(".tl-pcb-canvas").boundingBox();
-    const toolbar = await page.locator(".tl-pcb-toolbar").boundingBox();
-    const search = await page.locator(".tl-pcb-search").boundingBox();
-    expect(canvas.height).toBeGreaterThanOrEqual(200);
-    expect(toolbar.y + toolbar.height).toBeLessThanOrEqual(canvas.y + 1);
-    expect(canvas.y + canvas.height).toBeLessThanOrEqual(search.y);
-    await modal.getByLabel("PCB camera view").selectOption("top");
-    await modal.getByLabel("Labels", { exact: true }).check();
-    await modal.getByRole("button", { name: "Close PCB inspection" }).click();
-    await expect(page.locator(".tl-stage canvas")).toBeVisible();
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  }
-});

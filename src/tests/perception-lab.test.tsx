@@ -48,6 +48,7 @@ async function openBrain() {
 function sidebarTab(name: string): HTMLElement {
   // both the sidebar tab bar and the mobile tab bar render the same labels;
   // the sidebar comes first in DOM order
+  fireEvent.click(screen.getByRole('button', { name: 'Atlas' }));
   return screen.getAllByRole('button', { name })[0];
 }
 
@@ -68,27 +69,15 @@ describe('immersive full-screen brain mode', () => {
     fireEvent.click(toggle);
     await waitFor(() => expect(document.querySelector('.brain-explorer--immersive')).not.toBeNull());
 
-    // floating immersive controls appear
-    expect(screen.getByTestId('immersive-atlas')).toBeTruthy();
-    expect(screen.getByTestId('immersive-info')).toBeTruthy();
-    expect(screen.getByTestId('immersive-opacity')).toBeTruthy();
-    expect(screen.getByTestId('immersive-exit')).toBeTruthy();
-
-    // selection is untouched by the layout change
+    // The same minimal dock is available in both immersive and normal layouts.
+    expect(screen.getByRole('button', { name: 'Atlas' })).toHaveAttribute('aria-expanded', 'false');
     expect(useBrainStore.getState().selected).toEqual(['sub-lh-hippocampus']);
-
-    // panel toggles work in immersive mode
-    const atlas = screen.getByTestId('immersive-atlas');
-    expect(atlas.getAttribute('aria-pressed')).toBe('true');
-    fireEvent.click(atlas);
-    expect(screen.getByTestId('immersive-atlas').getAttribute('aria-pressed')).toBe('false');
-
-    // opacity popover exposes the cortical peel control
-    fireEvent.click(screen.getByTestId('immersive-opacity'));
+    fireEvent.click(screen.getByRole('button', { name: 'Atlas' }));
+    expect(screen.getByRole('button', { name: 'Atlas' })).toHaveAttribute('aria-expanded', 'true');
+    fireEvent.click(screen.getByRole('button', { name: 'View' }));
     expect(screen.getByLabelText('Cortical peel opacity (immersive)')).toBeTruthy();
-
-    // Escape exits the fallback immersive layout
-    fireEvent.keyDown(window, { key: 'Escape' });
+    fireEvent.click(screen.getByRole('button', { name: 'Close View' }));
+    fireEvent.click(screen.getByTestId('brain-fullscreen'));
     await waitFor(() => expect(document.querySelector('.brain-explorer--immersive')).toBeNull());
 
     // state survived enter/exit
@@ -97,7 +86,7 @@ describe('immersive full-screen brain mode', () => {
     // and the dedicated exit button works too
     fireEvent.click(screen.getByTestId('brain-fullscreen'));
     await waitFor(() => expect(document.querySelector('.brain-explorer--immersive')).not.toBeNull());
-    fireEvent.click(screen.getByTestId('immersive-exit'));
+    fireEvent.click(screen.getByTestId('brain-fullscreen'));
     await waitFor(() => expect(document.querySelector('.brain-explorer--immersive')).toBeNull());
   });
 });
@@ -110,12 +99,13 @@ describe('perception lab', () => {
     fireEvent.click(experience);
 
     const lab = await screen.findByTestId('perception-lab');
+    fireEvent.click(within(lab).getByRole('button', { name: 'Overview' }));
     expect(within(lab).getByText('Recognition vs. elementary sensation')).toBeTruthy();
     // overview shows honest educational wording
     expect(lab.textContent).toContain('Educational neuroscience only');
 
     // open the Experience tab
-    fireEvent.click(within(lab).getByRole('button', { name: 'Experience' }));
+    fireEvent.click(within(lab).getByRole('button', { name: 'Exercise' }));
     const stage = await screen.findByTestId('sim-mode-normal');
     expect(stage).toBeTruthy();
 
@@ -170,7 +160,7 @@ describe('perception lab', () => {
     await waitFor(() => expect(screen.getByTestId('perception-lab')).toBeTruthy());
 
     // close
-    fireEvent.click(screen.getByLabelText('Close perception lab'));
+    fireEvent.click(screen.getByRole('button', { name: 'Close perception lab' }));
     await waitFor(() => expect(screen.queryByTestId('perception-lab')).toBeNull());
     expect(useBrainStore.getState().activeDisorderId).toBe('apperceptive-visual');
   });
@@ -182,20 +172,20 @@ describe('perception lab', () => {
     // aphasia → profile selector + task bar + profile matrix
     fireEvent.click(await screen.findByTestId('experience-aphasia'));
     const aphasiaLab = await screen.findByTestId('perception-lab');
-    fireEvent.click(within(aphasiaLab).getByRole('button', { name: 'Experience' }));
+    fireEvent.click(within(aphasiaLab).getByRole('button', { name: 'Exercise' }));
     await screen.findByTestId('sim-profile-conduction');
     fireEvent.click(screen.getByTestId('sim-profile-conduction'));
     fireEvent.click(screen.getByRole('tab', { name: 'Repeating a phrase' }));
     fireEvent.click(await screen.findByTestId('sim-repeat'));
     await waitFor(() => expect(document.querySelector('.sim-matrix')).not.toBeNull());
 
-    fireEvent.click(screen.getByLabelText('Close perception lab'));
+    fireEvent.click(screen.getByRole('button', { name: 'Close perception lab' }));
     await waitFor(() => expect(screen.queryByTestId('perception-lab')).toBeNull());
 
     // hemispatial neglect → scene scan demo (nothing on the left is blurred)
     fireEvent.click(await screen.findByTestId('experience-hemispatial-neglect'));
     const neglectLab = await screen.findByTestId('perception-lab');
-    fireEvent.click(within(neglectLab).getByRole('button', { name: 'Experience' }));
+    fireEvent.click(within(neglectLab).getByRole('button', { name: 'Exercise' }));
     await screen.findByTestId('sim-scan');
     fireEvent.click(screen.getByTestId('sim-scan'));
     await waitFor(() => expect(screen.getByTestId('sim-look-left')).toBeTruthy());

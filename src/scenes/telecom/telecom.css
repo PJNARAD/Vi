@@ -1878,3 +1878,36 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Shared lens frame; legacy scene/lesson styles remain device-specific. */
+.tl-lens .tl-main-shell { display: block; height: 100%; min-height: 0; }
+.tl-lens-stage { display: flex; flex-direction: column; flex: 1; min-width: 0; min-height: 0; width: 100%; height: 100%; }
+.tl-lens-stage > .viewport { height: 100%; width: 100%; }
+.tl-lens-stage--system > .viewport { flex: 2; }
+.tl-lens-stage > .tl-communication { flex: 1; min-height: 0; overflow: auto; }
+.tl-lens-stage > .tl-schematic { flex: 1; min-height: 0; width: 100%; }
+.tl-lens .tl-perspectives { height: auto; padding: 0; flex-wrap: wrap; background: none; }
+.tl-lens .tl-perspectives > span { display: none; }
+.tl-lens .tl-timeline { height: auto; padding: 0; border: 0; flex-wrap: wrap; background: none; }
+.tl-lens .tl-timeline select { width: 100%; }
+.tl-lens .tl-timeline input { width: 100%; flex-basis: 100%; }
+.tl-lens .tl-component-list { overflow: visible; }
+.tl-lens .tl-lens-parts > h2 { font-size: 20px; }
+.tl-lens .tl-search { margin: 0 0 12px; }
+.tl-pcb-lens { width: min(1600px, 100%); height: 100%; background: var(--bg); }
+.tl-pcb-lens .explorer-shell { width: 100%; }
+.tl-pcb-lens .tl-pcb-canvas { min-height: 0; width: 100%; height: 100%; }
+.tl-pcb-lens .tl-pcb-toolbar { background: none; border: 0; padding: 0; flex-direction: column; align-items: stretch; }
+.tl-pcb-lens .tl-pcb-parts { display: flex; flex-direction: column; max-height: none; padding: 0; overflow: visible; }
+.tl-pcb-lens .tl-pcb-search { padding: 0 0 16px; flex-wrap: wrap; }
+.tl-pcb-lens .tl-pcb-model { min-height: 0; }
+/* Shared controls must not inherit the legacy device button treatments. */
+.tl .explorer-heading h1 { color: var(--text); font-size: 16px; margin: 3px 0 0; }
+.tl .explorer-panel-heading h2 { font-size: 12px; margin: 0; color: var(--text); letter-spacing: 0; }
+.tl .explorer-tool, .tl .explorer-close { color: var(--text-2); background: transparent; border: 1px solid transparent; border-radius: 11px; min-height: 44px; min-width: 44px; padding: 8px 11px; gap: 7px; }
+.tl .explorer-tool:hover, .tl .explorer-close:hover { background: var(--panel-3); color: var(--text); }
+.tl .explorer-tool[aria-expanded='true'], .tl .explorer-tool[aria-pressed='true'] { background: color-mix(in srgb, var(--cyan) 12%, var(--panel)); color: var(--cyan); border-color: color-mix(in srgb, var(--cyan) 24%, transparent); }
+.tl .explorer-panel { --tl-text: var(--text); --tl-muted: var(--text-2); --tl-mint: var(--green); --tl-gold: var(--gold); --tl-border: var(--border); }
+:root[data-appearance='white'] .tl .explorer-panel :is(button, input, select, .tl-browser-row.is-selected, .tl-fact) { background-color: var(--panel-2); color: var(--text); border-color: var(--border); }
+:root[data-appearance='white'] .tl .explorer-panel p { color: var(--text-2); }
+@media (max-width: 699px) { .tl-pcb-backdrop { padding: 0; } .tl-pcb-lens { border: 0; border-radius: 0; } }

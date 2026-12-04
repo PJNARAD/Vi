@@ -1,0 +1,325 @@
+/* Vi lens: a shared instrument frame, not a dashboard. Native CSS only. */
+.explorer-shell {
+  --lens-surface: color-mix(in srgb, var(--panel) 94%, transparent);
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text);
+  background: var(--bg);
+  background-image: var(--workspace-glow), var(--workspace-dots);
+  background-size: var(--workspace-size);
+}
+.explorer-shell[data-panel-open="true"] {
+  grid-template-columns: minmax(0, 1fr) min(360px, 38%);
+}
+.explorer-scene {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 66px 0 88px;
+}
+.explorer-heading {
+  position: absolute;
+  z-index: 4;
+  top: 20px;
+  left: 24px;
+  right: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  pointer-events: none;
+}
+.explorer-heading > div {
+  min-width: 0;
+}
+.explorer-heading h1 {
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1.35;
+  margin: 3px 0 0;
+  color: var(--text);
+}
+.explorer-eyebrow {
+  color: var(--text-3);
+  font: 9px var(--mono);
+  letter-spacing: 0.14em;
+}
+.explorer-heading-actions {
+  display: flex;
+  gap: 5px;
+  pointer-events: auto;
+  flex-shrink: 0;
+}
+.explorer-visual {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  position: relative;
+}
+.explorer-visual > .viewport,
+.explorer-visual > .stage__viewports {
+  width: 100%;
+  height: 100%;
+  background-color: transparent;
+}
+.explorer-dock {
+  position: absolute;
+  z-index: 6;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px;
+  max-width: calc(100% - 24px);
+  overflow: auto;
+  scrollbar-width: thin;
+  background: var(--lens-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 18px;
+  backdrop-filter: blur(16px);
+  box-shadow:
+    0 8px 32px #0003,
+    inset 0 1px 0 #ffffff08;
+}
+.explorer-tool,
+.explorer-close {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-2);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border-radius: 11px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 8px 11px;
+  flex-shrink: 0;
+  transition:
+    color 0.16s,
+    background 0.16s,
+    transform 0.16s;
+}
+.explorer-tool span {
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.explorer-tool:hover,
+.explorer-close:hover {
+  background: var(--panel-3);
+  color: var(--text);
+}
+.explorer-tool:active {
+  transform: scale(0.95);
+}
+.explorer-tool[aria-expanded="true"],
+.explorer-tool[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--cyan) 12%, var(--panel));
+  color: var(--cyan);
+  border-color: color-mix(in srgb, var(--cyan) 24%, transparent);
+}
+.explorer-shell :focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+.explorer-dock-divider {
+  width: 1px;
+  height: 22px;
+  background: var(--border-strong);
+  margin: 0 3px;
+  flex-shrink: 0;
+}
+.explorer-panel {
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  border-left: 1px solid var(--border);
+  background: var(--lens-surface);
+  animation: lens-reveal 0.2s ease-out;
+  overflow: hidden;
+}
+.explorer-panel[hidden] {
+  display: none !important;
+}
+.explorer-panel-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 11px 12px 11px 20px;
+  gap: 8px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.explorer-panel-heading > div {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  color: var(--cyan);
+}
+.explorer-panel-heading h2 {
+  font-size: 12px;
+  font-weight: 550;
+  color: var(--text);
+  margin: 0;
+}
+.explorer-panel-body {
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+  padding: 20px;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.explorer-panel-body p {
+  font-size: 12px;
+  color: var(--text-2);
+  line-height: 1.7;
+}
+.explorer-panel-body .toolbar,
+.explorer-panel-body .toolbar__group,
+.explorer-panel-body .playback {
+  flex-wrap: wrap;
+}
+.explorer-panel-body .toolbar {
+  border: 0;
+  padding: 0;
+  background: none;
+}
+.explorer-panel-body .tool-btn__full {
+  display: inline;
+}
+.explorer-panel-body .tool-btn__short {
+  display: none;
+}
+.explorer-context {
+  position: absolute;
+  bottom: 85px;
+  left: 24px;
+  right: 24px;
+  text-align: center;
+  font: 10px var(--mono);
+  color: var(--text-3);
+  pointer-events: none;
+}
+.explorer-context button {
+  pointer-events: auto;
+}
+.lens-immersive {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100dvh !important;
+  z-index: 90 !important;
+  background: var(--bg);
+}
+/* Hide the site navigation in both native fullscreen and the CSS fallback. */
+.app:has(.lens-immersive) > .sidebar,
+.app:has(.lens-immersive) .topbar {
+  display: none;
+}
+.app:has(.lens-immersive) {
+  grid-template-columns: 1fr;
+}
+@keyframes lens-reveal {
+  from {
+    opacity: 0;
+    transform: translateX(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (max-width: 1199px) {
+  .explorer-tool span {
+    display: none;
+  }
+}
+@media (max-width: 699px) {
+  .explorer-shell[data-panel-open="true"] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(180px, 1fr) minmax(0, 44%);
+  }
+  .explorer-heading {
+    top: 12px;
+    left: 16px;
+    right: 16px;
+  }
+  .explorer-heading h1 {
+    font-size: 14px;
+  }
+  .explorer-eyebrow {
+    font-size: 8px;
+  }
+  .explorer-scene {
+    padding-top: 54px;
+    padding-bottom: 76px;
+  }
+  .explorer-dock {
+    bottom: 10px;
+    border-radius: 16px;
+    gap: 0;
+    padding: 4px;
+  }
+  .explorer-tool {
+    padding: 8px;
+  }
+  .explorer-panel {
+    border-left: 0;
+    border-top: 1px solid var(--border-strong);
+  }
+  .explorer-panel-heading {
+    padding: 5px 8px 5px 16px;
+  }
+  .explorer-panel-body {
+    padding: 16px;
+  }
+  .explorer-context {
+    display: none;
+  }
+}
+@media (max-height: 500px) and (min-width: 700px) {
+  .explorer-scene {
+    padding-top: 50px;
+    padding-bottom: 72px;
+  }
+  .explorer-heading {
+    top: 8px;
+  }
+  .explorer-dock {
+    bottom: 8px;
+  }
+  .explorer-context {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .explorer-shell *,
+  .explorer-shell *::before {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+.math-explorer {
+  height: 100%;
+  min-height: 0;
+}
+.explorer-action span {
+  display: none;
+}
