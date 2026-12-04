@@ -44,7 +44,7 @@ export function ModuleLayout(props: ModuleLayoutProps) {
   const isTablet = useMediaQuery('(min-width: 900px) and (max-width: 1279px)');
   const [mobileTab, setMobileTab] = useState<'controls' | 'data' | 'learn'>(() => (peekPendingExperiment() ? 'learn' : 'controls'));
   const [rightTab, setRightTab] = useState<'data' | 'learn'>(() => (peekPendingExperiment() ? 'learn' : 'data'));
-  const [rightOpen, setRightOpen] = useState(true);
+  const [rightOpen, setRightOpen] = useState(false);
 
   // Expose actions to the global header.
   useEffect(() => {
@@ -178,7 +178,7 @@ export function ModuleLayout(props: ModuleLayoutProps) {
 
   return (
     <div className={`module ${isTablet && !rightOpen ? 'module--right-closed' : ''} ${isTablet ? 'module--tablet' : ''}`} data-module={id}>
-      <aside className="panel panel--left" aria-label={`${title} controls`}>
+      <aside hidden={isTablet && rightOpen} className="panel panel--left" aria-label={`${title} controls`}>
         <div className="panel__scroll">
           {header}
           <div className="controls">{controls}</div>
@@ -190,7 +190,7 @@ export function ModuleLayout(props: ModuleLayoutProps) {
         {toolbar}
       </section>
       {(!isTablet || rightOpen) && (
-        <aside className={`panel panel--right ${isTablet ? 'panel--overlay' : ''}`} aria-label="Measurements and explanations">
+        <aside className={`panel panel--right ${isTablet ? 'panel--docked' : ''}`} aria-label="Measurements and explanations">
           {rightPanel}
         </aside>
       )}

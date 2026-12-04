@@ -128,7 +128,7 @@ export function LandlineExplorer({
     requestAnimationFrame(() => pcbOpener.current?.focus());
   }, []);
   const fullscreen = useImmersiveMode(root);
-  const mobile = useMediaQuery("(max-width: 899px)");
+  const mobile = useMediaQuery("(max-width: 1199px)");
   const params = telecomParams.use((v) => v);
   const cameraPreset = useCameraStore((s) => s.activePreset);
   const [left, setLeft] = useState(true),
