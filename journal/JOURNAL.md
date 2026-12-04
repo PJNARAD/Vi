@@ -7,11 +7,13 @@
 > **Read it here on GitHub:** open this file in the browser, or click **History** to see
 > how it grew over time.
 >
-> **📋 Update rule (standing instruction):** after **every chat/turn**, this file is
-> updated and pushed with the thoughts, commands, code changes and logs from that turn —
-> newest entries appended at the bottom. The same rule applies after any merge into
-> `main`. Every session header carries **title, date, day, year and time (UTC)**; every
-> turn inside it carries its own timestamp.
+> **🧊 FROZEN on 2026-12-04 — no new entries will ever be added here.**
+>
+> The journal now lives **only in Notion**: https://app.notion.com/p/Agent-Journal-42ca590ed673817ca332c98603a700bc
+> — every chat and merge is recorded there (thoughts, commands, code changes, logs,
+> with time / date / day / year / session title). This file remains as a **historical
+> archive** of the journal's first day, kept static so the repo stays small.
+> Contents below are complete as of 2026-12-04 15:44 UTC.
 
 ### 📝 Session entry template
 
@@ -39,7 +41,7 @@
 | 📆 Year | 2026 |
 | 📅 Date | 2026-12-04 |
 | 📅 Day | Friday |
-| 🕒 Time (UTC) | 15:01 – 15:30 |
+| 🕒 Time (UTC) | 15:01 – 15:40 |
 | 🌿 Branch | `arena/48d91475-vi` (from `main` @ `5c291f9`) |
 
 **Goal:** add a way for you to follow my work — thoughts, code changes, commands, logs —
@@ -188,6 +190,36 @@ visible only to you; then a GitHub-readable markdown journal on top.
      table and the dismissed question prompt
 - ⌨️ **Commands:** `date -u` (15:29 UTC, Friday), `grep -n "### 🕒" journal/JOURNAL.md`
   (verify heading order after edits).
+
+### 🕒 15:33 — PR #14 merged into `main` ✅ \[backfill\]
+
+> Recorded on the old branch after the merge; backfilled here because this branch
+> (`arena/a258367c-vi`, cut from the merge commit) didn't carry it.
+
+- ⌨️ **Commands & results:**
+  ```bash
+  npm run typecheck && npm test          # clean; 437/437 passed
+  git commit -m "feat: add Work Log page …" && git push
+  gh pr create --base main …             # → PR #14
+  gh pr merge 14 --merge                 # → MERGED 15:32:58 UTC
+  ```
+- 📋 **Log:** merge commit `c8e8ab1`; PR: https://github.com/PJNARAD/Vi/pull/14
+  — Work Log page + journal + README link now live on `main`.
+
+### 🕒 15:40 — Notion reading copy created (this turn)
+
+- 🧠 **Thought:** your idea — repo *or* Notion? Answer: **both**. Repo stays the source
+  of truth (git history, tied to code); Notion is the reading copy (phone-friendly,
+  private to your workspace, searchable, commentable). New standing rule: mirror every
+  journal update to both.
+- ⌨️ **Commands:** `list_connector_tools notion` → enabled; `search` (found workspace
+  pages); `create_page` ×3 attempts — two `validation_error`s (table block needed its
+  content under a `table` key; row objects must not carry a stray `cells` key) → succeeded.
+- 📋 **Log:** page **Agent Journal** created:
+  https://app.notion.com/p/Agent-Journal-42ca590ed673817ca332c98603a700bc
+  (id `42ca590e-d673-817c-a332-c98603a700bc`) — session metadata table, turn timeline,
+  open items.
+- 🌿 **Note:** session moved to branch `arena/a258367c-vi` (cut from merge `c8e8ab1`).
 - 🔨 **Code change:** all 4 turns backfilled above with **\[backfill\]** markers; time
   correction note added to the session header; this entry appended.
 - 📋 **Lesson:** audit against the *actual transcript*, not memory — next audit compares
