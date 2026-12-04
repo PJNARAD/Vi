@@ -23,7 +23,7 @@ export default function BrainExplorer() {
   const [right, setRight] = useState(true);
   const [sheet, setSheet] = useState<'none' | 'atlas' | 'info'>('none');
   const [intersections, setIntersections] = useState<string[]>([]);
-  const mobile = useMediaQuery('(max-width: 899px)');
+  const mobile = useMediaQuery('(max-width: 1199px)');
   const selected = useBrainStore(s => s.selected);
   const highlighted = useBrainStore(s => s.highlighted);
   const secondaryHighlighted = useBrainStore(s => s.secondaryHighlighted);

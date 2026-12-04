@@ -125,7 +125,7 @@
   .brain-panel-body { padding:12px 10px; }
   .brain-presets { grid-template-columns:1fr; }
 }
-@media(max-width:899px) {
+@media(max-width:1199px) {
   .brain-header { padding:9px 12px; }
   .brain-header h1 { font-size:17px; }
   .brain-header .eyebrow { font-size:8px; }
@@ -157,14 +157,15 @@
 
 /* ===================== Immersive / full-screen brain mode ===================== */
 .brain-explorer { position:relative; }
-.brain-immersive-bar { position:absolute; top:8px; left:50%; transform:translateX(-50%); z-index:30; display:flex; align-items:center; gap:2px; padding:4px 7px; background:rgba(17,21,29,.92); border:1px solid var(--border-strong); border-radius:999px; backdrop-filter:blur(10px); box-shadow:0 10px 26px rgba(0,0,0,.45); max-width:calc(100% - 24px); overflow-x:auto; scrollbar-width:none; }
+.brain-immersive-controls { position:absolute; top:8px; left:50%; transform:translateX(-50%); z-index:30; max-width:calc(100% - 24px); }
+.brain-immersive-bar { position:relative; display:flex; align-items:center; gap:2px; padding:4px 7px; background:rgba(17,21,29,.92); border:1px solid var(--border-strong); border-radius:999px; backdrop-filter:blur(10px); box-shadow:0 10px 26px rgba(0,0,0,.45); max-width:100%; overflow-x:auto; scrollbar-width:none; }
 .brain-immersive-bar::-webkit-scrollbar { display:none; }
 .brain-immersive-bar .icon-btn { min-width:32px; min-height:32px; border-radius:50%; flex-shrink:0; }
 .brain-immersive-bar .icon-btn.is-active { color:var(--cyan); background:rgba(0,213,232,.14); }
 .brain-immersive-bar .brain-immersive-exit { color:var(--gold); }
 .brain-immersive-div { width:1px; height:18px; background:var(--border-strong); margin:0 4px; flex-shrink:0; }
 .brain-immersive-opacity { position:relative; display:flex; flex-shrink:0; }
-.brain-immersive-pop { position:absolute; top:calc(100% + 8px); right:-6px; width:232px; background:var(--panel); border:1px solid var(--border-strong); border-radius:10px; padding:10px; box-shadow:0 16px 40px rgba(0,0,0,.5); z-index:31; }
+.brain-immersive-pop { position:absolute; top:calc(100% + 8px); left:50%; transform:translateX(-50%); width:min(300px, calc(100vw - 32px)); max-height:calc(100dvh - 88px); overflow:auto; background:var(--panel); border:1px solid var(--border-strong); border-radius:10px; padding:10px; box-shadow:0 16px 40px rgba(0,0,0,.5); z-index:31; }
 .brain-immersive-pop .brain-range { margin-top:0; }
 
 .brain-explorer.brain-explorer--immersive { position:fixed; inset:0; height:100dvh; z-index:70; background:var(--bg); }
@@ -192,7 +193,7 @@
   box-shadow:0 14px 36px rgba(0,0,0,.45);
 }
 
-@media(max-width:899px) {
+@media(max-width:1199px) {
   .brain-explorer.brain-explorer--immersive .brain-browser,
   .brain-explorer.brain-explorer--immersive .brain-info {
     left:8px; right:8px; top:auto; bottom:8px; width:auto; max-height:58%; z-index:26;
@@ -200,7 +201,7 @@
   .brain-explorer.brain-explorer--immersive.brain-explorer--sheet-closed .brain-browser,
   .brain-explorer.brain-explorer--immersive.brain-explorer--sheet-closed .brain-info { display:none; }
   .brain-explorer.brain-explorer--immersive .brain-toolbar { bottom:8px; max-height:34%; }
-  .brain-immersive-bar { top:6px; }
+  .brain-immersive-controls { top:6px; }
 }
 
 /* Reuse the app backdrop in both the standard and immersive atlas. */
@@ -211,4 +212,24 @@
 .brain-header,.brain-browser,.brain-info {
   background-image:var(--workspace-dots);
   background-size:23px 23px;
+}
+
+/* One docked panel leaves room for orbiting on landscape tablets. The same
+   compact-panel state is used in both orientations, so rotation keeps context. */
+@media (min-width: 900px) and (max-width: 1199px) {
+  .brain-workspace,
+  .brain-explorer--no-left .brain-workspace,
+  .brain-explorer--no-right .brain-workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+  .brain-stage { grid-column: 1; grid-row: 1 / 3; height: auto; min-height: 0; }
+  .brain-browser, .brain-info { grid-column: 2; grid-row: 1; }
+  .brain-mobile-tabs { grid-column: 2; grid-row: 2; flex-wrap: wrap; }
+  .brain-explorer.brain-explorer--immersive:not(.brain-explorer--sheet-closed) .brain-stage { right: 340px; }
+  .brain-explorer.brain-explorer--immersive .brain-browser,
+  .brain-explorer.brain-explorer--immersive .brain-info {
+    left: auto; right: 8px; top: 64px; bottom: 8px; width: 320px; max-height: none;
+  }
 }

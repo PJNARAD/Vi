@@ -513,3 +513,67 @@ test("PCB inspection modal exposes detailed board components with one renderer, 
   await expect(modal).toHaveCount(0);
   expect(errors).toEqual([]);
 });
+
+for (const appearance of ["dotted", "dark", "white"]) {
+  test(`landline and PCB backgrounds follow the home page ${appearance} setting`, async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("combobox", { name: "Background appearance" }).selectOption(appearance);
+    const backdrop = await page.locator(".app").evaluate((el) => {
+      const css = getComputedStyle(el);
+      return { color: css.backgroundColor, image: css.backgroundImage, size: css.backgroundSize };
+    });
+    await ready(page);
+    const expectBackdrop = async (locator) => {
+      await expect.poll(() => locator.evaluate((el) => {
+        const css = getComputedStyle(el);
+        return { color: css.backgroundColor, image: css.backgroundImage, size: css.backgroundSize };
+      })).toEqual(backdrop);
+    };
+    await expect(page.locator("html")).toHaveAttribute("data-appearance", appearance);
+    await expectBackdrop(page.locator(".tl-explorer"));
+    await page.getByRole("button", { name: "Inspect landline PCB", exact: true }).click();
+    await expect(page.getByRole("dialog", { name: "Inside the printed circuit board" })).toBeVisible();
+    await expectBackdrop(page.locator(".tl-pcb-canvas"));
+    // Viewport wrappers must not cover the chosen workspace background.
+    await expect(page.locator(".tl-pcb-canvas > .viewport")).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    await expect(page.locator(".tl-pcb-canvas > .viewport")).toHaveCSS("background-image", "none");
+    await page.getByRole("button", { name: "Close PCB inspection" }).click();
+    await expectBackdrop(page.locator(".tl-explorer"));
+  });
+}
+
+test("tablet rotation keeps inspectors beside the 3D view and PCB controls out of its canvas", async ({ page }) => {
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await ready(page);
+  for (const size of [
+    { width: 768, height: 1024 },
+    { width: 1024, height: 768 },
+    { width: 1180, height: 820 },
+    { width: 768, height: 1024 },
+  ]) {
+    await page.setViewportSize(size);
+    const panel = page.locator(".tl-information");
+    if (!(await panel.isVisible())) {
+      await page.getByRole("button", { name: "Inspect", exact: true }).click();
+    }
+    await expect(panel).toBeVisible();
+    const stage = await page.locator(".tl-stage").boundingBox();
+    const inspector = await panel.boundingBox();
+    // Portrait uses a bottom sheet; landscape tablets dock it to the right.
+    expect(stage.x + stage.width <= inspector.x + 1 || stage.y + stage.height <= inspector.y + 1).toBe(true);
+    await page.getByRole("button", { name: "Inspect landline PCB", exact: true }).click();
+    const modal = page.getByRole("dialog", { name: "Inside the printed circuit board" });
+    await expect(modal).toBeVisible();
+    const canvas = await page.locator(".tl-pcb-canvas").boundingBox();
+    const toolbar = await page.locator(".tl-pcb-toolbar").boundingBox();
+    const search = await page.locator(".tl-pcb-search").boundingBox();
+    expect(canvas.height).toBeGreaterThanOrEqual(200);
+    expect(toolbar.y + toolbar.height).toBeLessThanOrEqual(canvas.y + 1);
+    expect(canvas.y + canvas.height).toBeLessThanOrEqual(search.y);
+    await modal.getByLabel("PCB camera view").selectOption("top");
+    await modal.getByLabel("Labels", { exact: true }).check();
+    await modal.getByRole("button", { name: "Close PCB inspection" }).click();
+    await expect(page.locator(".tl-stage canvas")).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  }
+});

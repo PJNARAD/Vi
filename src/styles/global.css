@@ -124,10 +124,13 @@ li { margin: 2px 0; }
 /* ---------- Module layout ---------- */
 .module { display: grid; grid-template-columns: var(--left) minmax(0, 1fr) var(--right); height: 100%; min-height: 0; }
 .module--tablet { grid-template-columns: var(--left) minmax(0, 1fr); position: relative; }
+.module--tablet > .panel { grid-column: 1; grid-row: 1; min-width: 0; }
+.module--tablet > .panel[hidden] { display: none; }
+.module--tablet > .module__stage { grid-column: 2; grid-row: 1; }
 .panel { background: var(--panel); min-height: 0; display: flex; flex-direction: column; }
 .panel--left { border-right: 1px solid var(--border); }
 .panel--right { border-left: 1px solid var(--border); }
-.panel--overlay { position: absolute; right: 0; top: 0; bottom: 0; width: var(--right); z-index: 6; box-shadow: -12px 0 40px rgba(0,0,0,0.45); }
+.panel--docked { border-left: 0; border-right: 1px solid var(--border); }
 .panel__scroll { overflow-y: auto; padding: 14px; flex: 1; min-height: 0; overscroll-behavior: contain; }
 .module__stage { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--bg); }
 .stage__viewports { flex: 1; display: flex; min-height: 0; gap: 1px; background: var(--border); }
@@ -411,4 +414,19 @@ input[type='range']:disabled { cursor: not-allowed; }
 .toolbar {
   background-image: var(--workspace-dots);
   background-size: 23px 23px;
+}
+
+/* Keep camera and playback controls in their own scrollable row on tablets. */
+@media (min-width: 900px) and (max-width: 1279px) {
+  .module--tablet .toolbar { flex-wrap: nowrap; overflow-x: auto; flex-shrink: 0; }
+  .module--tablet .toolbar__group { flex-wrap: nowrap; flex-shrink: 0; }
+  .module--tablet .playback { flex: 1 0 260px; }
+  .module--tablet .toolbar__panel-toggle { position: sticky; right: 0; flex-shrink: 0; background: var(--panel); }
+}
+/* Dialog chrome stays reachable even on short landscape screens. */
+.global-search__dialog { max-height: calc(100dvh - 16vh - 16px); }
+.global-search__head, .global-search__input { flex-shrink: 0; }
+.global-search__results { min-height: 0; overscroll-behavior: contain; }
+@media (max-width: 600px) {
+  .global-search__dialog { max-height: calc(100dvh - 24px); }
 }

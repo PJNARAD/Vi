@@ -5,7 +5,7 @@
   overflow: hidden;
 }
 .tl {
-  --tl-bg: #070b0e;
+  --tl-bg: var(--bg);
   --tl-panel: rgba(12, 19, 23, 0.95);
   --tl-border: #28343b;
   --tl-text: #e0e8e8;
@@ -16,8 +16,8 @@
   --tl-gold: #edc482;
   color: var(--tl-text);
   background-color: var(--tl-bg);
-  background-image: radial-gradient(#37454d 0.65px, transparent 0.65px);
-  background-size: 21px 21px;
+  background-image: var(--workspace-glow), var(--workspace-dots);
+  background-size: var(--workspace-size);
   font:
     13px/1.65 Inter,
     ui-sans-serif,
@@ -1212,7 +1212,7 @@
     right: 380px;
   }
 }
-@media (min-width: 900px) {
+@media (min-width: 1200px) {
   .tl-workspace:has(.tl-browser) .tl-stage > .viewport {
     padding-left: 260px;
     padding-right: 330px;
@@ -1265,7 +1265,7 @@
     padding-right: 300px;
   }
 }
-@media (max-width: 899px) {
+@media (max-width: 1199px) {
   .tl-header {
     height: 66px;
     padding: 0 10px;
@@ -1521,7 +1521,7 @@
   }
 }
 /* Reserve actual canvas width, rather than placing padding beneath Canvas' own absolute wrapper. */
-@media (min-width: 900px) {
+@media (min-width: 1200px) {
   .tl-stage {
     left: 270px;
     right: 340px;
@@ -1551,13 +1551,7 @@
     right: 380px;
   }
 }
-@media (min-width: 900px) and (max-width: 1100px) {
-  .tl-stage {
-    left: 240px;
-    right: 310px;
-  }
-}
-@media (max-width: 899px) {
+@media (max-width: 1199px) {
   .tl-stage {
     left: 0;
     right: 0;
@@ -1597,7 +1591,7 @@
   flex: 1;
   min-height: 0;
 }
-@media (max-width: 899px) {
+@media (max-width: 1199px) {
   .tl-circuit-monitor {
     padding: 8px 12px;
   }
@@ -1711,9 +1705,9 @@
 .tl-pcb-canvas {
   flex: 1;
   min-height: 150px;
-  background-color: #080e12;
-  background-image: radial-gradient(#344b4c 0.65px, transparent 0.65px);
-  background-size: 19px 19px;
+  background-color: var(--tl-bg);
+  background-image: var(--workspace-glow), var(--workspace-dots);
+  background-size: var(--workspace-size);
   position: relative;
 }
 .tl-pcb-canvas > .viewport {
@@ -1793,7 +1787,7 @@
   border-left: 1px solid var(--tl-border);
   background: #101b20;
 }
-@media (max-width: 899px) {
+@media (max-width: 1199px) {
   .tl-pcb-backdrop {
     padding: 8px;
   }
@@ -1865,5 +1859,22 @@
     min-width: 43px;
     padding-left: 6px;
     padding-right: 6px;
+  }
+}
+
+/* Landscape tablets need a compact inspector too. Dock it beside the model,
+   rather than stacking controls over a canvas with very little vertical room. */
+@media (min-width: 900px) and (max-width: 1199px) {
+  .tl-panel--mobile-open {
+    top: 0;
+    left: 60%;
+    border-radius: 10px 0 0 10px;
+  }
+  .tl-workspace--sheet .tl-stage {
+    bottom: 0;
+    right: 40%;
+  }
+  .tl-component-list {
+    grid-template-columns: 1fr;
   }
 }
