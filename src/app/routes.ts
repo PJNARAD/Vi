@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { useCameraStore } from '../store/useCameraStore';
 
-export const MODULE_IDS = ['overview', 'waveform', 'polynomial', 'planetary', 'series', 'surfaces', 'vectors', 'parametric', 'neuron', 'brain', 'telecom', 'learn', 'settings'] as const;
+export const MODULE_IDS = ['overview', 'waveform', 'polynomial', 'planetary', 'series', 'surfaces', 'vectors', 'parametric', 'neuron', 'brain', 'telecom', 'learn', 'worklog', 'settings'] as const;
 export type ModuleId = (typeof MODULE_IDS)[number];
 
 export function isModuleId(v: string | null): v is ModuleId {

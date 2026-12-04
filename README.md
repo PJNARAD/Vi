@@ -4,6 +4,8 @@
 
 Built with React 19, TypeScript (strict), Vite, three.js r187 (WebGPURenderer with WebGL2 fallback) through @react-three/fiber, zustand, KaTeX and mathjs. There is no backend, no accounts and no analytics.
 
+> 📖 **[Agent Journal](journal/JOURNAL.md)** — a running markdown log of the agent's thoughts, code changes, commands run and logs found while working (plain files in `journal/`, not part of the website build). Click the link to open it.
+
 ---
 
 ## Quick start

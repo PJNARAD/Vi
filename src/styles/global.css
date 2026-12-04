@@ -430,3 +430,33 @@ input[type='range']:disabled { cursor: not-allowed; }
 @media (max-width: 600px) {
   .global-search__dialog { max-height: calc(100dvh - 24px); }
 }
+
+/* ---------- Work Log: agent session journal (?m=worklog) ---------- */
+.worklog__filters { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 6px; }
+.worklog { list-style: none; margin: 14px 0 0; padding: 0; }
+.worklog__item { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 12px; position: relative; padding-bottom: 16px; }
+.worklog__rail { display: flex; justify-content: center; position: relative; }
+.worklog__rail::before { content: ''; position: absolute; top: 26px; bottom: -16px; width: 1px; background: var(--border); }
+.worklog__item:last-child .worklog__rail::before { display: none; }
+.worklog__dot { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--border-strong); background: var(--panel-2); color: var(--cyan); z-index: 1; }
+.worklog__item--change .worklog__dot { color: var(--green); }
+.worklog__item--command .worklog__dot { color: var(--gold); }
+.worklog__item--log .worklog__dot { color: var(--magenta); }
+.worklog__item--milestone .worklog__dot { color: var(--cyan); border-color: rgba(0, 213, 232, 0.5); }
+.worklog__card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; min-width: 0; }
+.worklog__item--milestone .worklog__card { border-color: rgba(0, 213, 232, 0.35); }
+.worklog__head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+.worklog__head time { font-family: var(--mono); font-size: 11.5px; color: var(--text-3); white-space: nowrap; }
+.worklog__kind { font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--border-strong); color: var(--text-2); }
+.worklog__kind--thought { color: var(--cyan); border-color: rgba(0, 213, 232, 0.4); }
+.worklog__kind--change { color: var(--green); border-color: rgba(85, 214, 165, 0.4); }
+.worklog__kind--command { color: var(--gold); border-color: rgba(255, 209, 102, 0.4); }
+.worklog__kind--log { color: var(--magenta); border-color: rgba(232, 121, 249, 0.4); }
+.worklog__kind--milestone { color: var(--cyan); border-color: rgba(0, 213, 232, 0.55); }
+.worklog__card h2 { font-size: 15.5px; margin: 0 0 6px; }
+.worklog__card p { color: var(--text-2); font-size: 13.5px; margin: 0 0 6px; }
+.worklog__card p:last-child { margin-bottom: 0; }
+.worklog__code { position: relative; background: #0b0f14; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin: 8px 0 2px; overflow-x: auto; }
+.worklog__code code { background: none; padding: 0; font-size: 12.5px; line-height: 1.55; white-space: pre; color: var(--text); }
+.worklog__code-lang { position: absolute; top: 4px; right: 8px; font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-3); }
+.worklog__empty { color: var(--text-2); font-size: 13.5px; padding: 10px 0 10px 38px; }
